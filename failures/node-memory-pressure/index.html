@@ -25,7 +25,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · node level</p>
 <h1>Node under memory pressure</h1>
 <p>Node condition MemoryPressure, the kubelet starts evicting.</p>
-<div class="facts"><div><b>Impact</b>Pods evicted, first those above their requests</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Planned</div></div>
+<div class="facts"><div><b>Impact</b>Pods evicted, first those above their requests</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Covered</div></div>
 <h2>How to detect it</h2>
 <p>MemoryPressure True.</p><p>Metrics and signals to watch:</p><ul><li><code>kube_node_status_condition MemoryPressure</code></li><li><code>node_memory_MemAvailable_bytes</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -33,9 +33,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>pods of the node above their requests.</p>
 <h2>What to do</h2><p>Set requests and limits, or add memory.</p>
 <h2>Sources</h2><ul><li>Kubernetes node condition MemoryPressure</li></ul>
-<h2>Where Ruptura stands</h2><p>This failure is on the Ruptura roadmap. It is not reported yet.</p>
-<h2>Related failures</h2><ul><li><a href="/failures/node-not-ready/">Node not ready</a></li><li><a href="/failures/node-readiness-flapping/">Node flaps between Ready and NotReady</a></li><li><a href="/failures/node-disk-pressure/">Node under disk pressure</a></li><li><a href="/failures/node-pid-pressure/">Node under PID pressure</a></li><li><a href="/failures/node-filesystem-filling/">Node filesystem filling up</a></li></ul>
-<p class="meta">This card is part of an open catalog of 66 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura reports this failure as the <code>node_memory_pressure</code> failure mode. A pre-registered lab test is not published yet.</p>
+<h2>Related failures</h2><ul><li><a href="/failures/node-memory-exhaustion/">Node memory running out</a></li><li><a href="/failures/node-not-ready/">Node not ready</a></li><li><a href="/failures/node-readiness-flapping/">Node flaps between Ready and NotReady</a></li><li><a href="/failures/node-disk-pressure/">Node under disk pressure</a></li><li><a href="/failures/node-pid-pressure/">Node under PID pressure</a></li><li><a href="/failures/node-filesystem-filling/">Node filesystem filling up</a></li></ul>
+<p class="meta">This card is part of an open catalog of 67 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that predicts the failures in this catalog that can be predicted, detects the others, and sends them to Alertmanager. <a data-goatcounter-click="failure-cta" href="/#live">Watch an OOM crash predicted 21 minutes early</a> · <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -25,7 +25,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · workload level</p>
 <h1>Autoscaler at its maximum</h1>
 <p>The HorizontalPodAutoscaler wants more replicas than its maximum.</p>
-<div class="facts"><div><b>Impact</b>Load beyond capacity, latency and errors rise</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Not covered yet</div></div>
+<div class="facts"><div><b>Impact</b>Load beyond capacity, latency and errors rise</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Covered and tested on the lab</div></div>
 <h2>How to detect it</h2>
 <p>Current replicas at maximum for a sustained time.</p><p>Metrics and signals to watch:</p><ul><li><code>kube_horizontalpodautoscaler_status_current_replicas</code></li><li><code>kube_horizontalpodautoscaler_spec_max_replicas</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -33,9 +33,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>callers of the workload.</p>
 <h2>What to do</h2><p>Raise the maximum, add capacity, or reduce load per request.</p>
 <h2>Sources</h2><ul><li>kubernetes-mixin KubeHpaMaxedOut</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura does not cover this failure yet. The card is here so you know it exists and how to detect it.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura reports this failure as the <code>hpa_maxed_out</code> failure mode, and it is measured by a pre-registered test on the lab.</p>
 <h2>Related failures</h2><ul><li><a href="/failures/replicas-unavailable/">Workload missing replicas</a></li><li><a href="/failures/statefulset-replicas-unavailable/">StatefulSet missing replicas</a></li><li><a href="/failures/daemonset-pods-missing/">DaemonSet missing on some nodes</a></li><li><a href="/failures/rollout-stuck/">Rollout passes its progress deadline</a></li><li><a href="/failures/release-memory-regression/">New release leaks memory the previous one did not</a></li></ul>
-<p class="meta">This card is part of an open catalog of 66 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<p class="meta">This card is part of an open catalog of 67 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that predicts the failures in this catalog that can be predicted, detects the others, and sends them to Alertmanager. <a data-goatcounter-click="failure-cta" href="/#live">Watch an OOM crash predicted 21 minutes early</a> · <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

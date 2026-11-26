@@ -50,6 +50,7 @@
   <url><loc>https://getruptura.dev/failures/node-not-ready/</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://getruptura.dev/failures/node-readiness-flapping/</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://getruptura.dev/failures/node-memory-pressure/</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://getruptura.dev/failures/node-memory-exhaustion/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://getruptura.dev/failures/node-disk-pressure/</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://getruptura.dev/failures/node-pid-pressure/</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://getruptura.dev/failures/node-filesystem-filling/</loc><lastmod>2026-11-12</lastmod></url>
