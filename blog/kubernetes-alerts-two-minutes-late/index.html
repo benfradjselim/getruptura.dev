@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Kubernetes alerts are two minutes late and you don't know it | Ruptura</title><meta name="description" content="OpenShift scrapes kube-state-metrics every two minutes, so alerts on HPAs, PDBs, Jobs and quotas read stale data. How to measure it in PromQL, four fixes, and what they could not fix."><link rel="canonical" href="https://getruptura.dev/blog/kubernetes-alerts-two-minutes-late/">
+<meta property="og:title" content="Your Kubernetes alerts are two minutes late and you don't know it"><meta property="og:description" content="OpenShift scrapes kube-state-metrics every two minutes, so alerts on HPAs, PDBs, Jobs and quotas read stale data. How to measure it in PromQL, four fixes, and what they could not fix."><meta property="og:url" content="https://getruptura.dev/blog/kubernetes-alerts-two-minutes-late/"><meta property="og:type" content="article"><meta property="og:image" content="https://getruptura.dev/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Your Kubernetes alerts are two minutes late and you don't know it", "description": "OpenShift scrapes kube-state-metrics every two minutes, so alerts on HPAs, PDBs, Jobs and quotas read stale data. How to measure it in PromQL, four fixes, and what they could not fix.", "author": {"@type": "Person", "name": "Selim Benfradj"}, "datePublished": "2026-11-26", "publisher": {"@type": "Organization", "name": "Ruptura", "url": "https://getruptura.dev"}, "mainEntityOfPage": "https://getruptura.dev/blog/kubernetes-alerts-two-minutes-late/", "image": "https://getruptura.dev/og.png"}</script>
+<style>
+:root{--bg:#f4f5f2;--fg:#18222b;--muted:#4a5763;--line:#d6dad6;--acc:#8a6400;--soft:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#11181e;--fg:#e8ecee;--muted:#a3afb8;--line:#26323c;--acc:#f5c02e;--soft:#17212a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}nav{border-bottom:1px solid var(--line)}nav .w{display:flex;align-items:center;gap:10px;height:60px}
+nav a.brand{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--fg);text-decoration:none}nav img{width:26px;height:26px}nav .r{margin-left:auto;display:flex;gap:18px;font-size:15px}nav .r a{color:var(--muted);text-decoration:none}
+.w{max-width:760px;margin:0 auto;padding:0 20px}h1{font-size:clamp(30px,5vw,42px);line-height:1.15;letter-spacing:-.02em;margin:40px 0 10px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:30px}h2{margin-top:40px;font-size:26px;letter-spacing:-.01em}
+pre,.codehilite{border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}.codehilite pre{padding:16px;margin:0}
+code{font-family:"Martian Mono",ui-monospace,Menlo,monospace;font-size:.92em;font-size:.92em}p code,li code{background:var(--soft);padding:2px 6px;border-radius:6px}
+.yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;margin:20px 0}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}main pre,.codehilite{max-width:100%;overflow-x:auto}main{overflow-wrap:anywhere;min-width:0}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}th{background:var(--soft)}td,th{overflow-wrap:normal;word-break:normal}table code{white-space:nowrap}hr{border:0;border-top:1px solid var(--line);margin:40px 0}footer{color:var(--muted);font-size:14px;padding:40px 0 60px}
+.cta{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px;margin:30px 0}
+.brand .mark{width:34px;height:14px}.brand .mark path{fill:none;stroke:var(--fg);stroke-width:3}.brand .mark .crack{stroke:#f0b400}h1,h2,h3{letter-spacing:-.02em}a{text-decoration-color:#f0b400;text-underline-offset:3px}@media(max-width:480px){nav .r{gap:12px;font-size:14px}}@media(max-width:400px){nav .r{gap:9px;font-size:13px}nav a.brand{font-size:15px}}</style></head><body>
+<nav><div class="w"><a class="brand" href="/"><svg class="mark" viewBox="0 0 38 16" aria-hidden="true"><path d="M1 5 H17"/><path class="crack" d="M17 5 L21 11"/><path d="M21 11 H37"/></svg>Ruptura</a><div class="r"><a href="/blog/">Blog</a><a href="https://docs.getruptura.dev/">Docs</a><a data-goatcounter-click="blog-github" href="https://github.com/benfradjselim/ruptura">GitHub</a></div></div></nav>
+<main class="w"><article><h1>Your Kubernetes alerts are two minutes late and you don't know it</h1><div class="meta">Selim Benfradj · November 26, 2026</div>
+
+<p>We were testing new failure checks in <a href="https://github.com/benfradjselim/ruptura">Ruptura</a>: an autoscaler stuck at its maximum, a disruption budget that will block the next node drain, a namespace quota about to run out. Each test had its pass criteria written before the run. The first run failed five of fifteen checks, and the cause was not in our logic. It was in the age of the data.</p>
+<p>On our OpenShift lab, the built-in monitoring stack scrapes <code>kube-state-metrics</code> <strong>every two minutes</strong>. Every alert built on object state (HPAs, PDBs, Jobs, quotas, node conditions) reads values that are up to two minutes old. Most rules, ours included, treat them as current.</p>
+
+<h2>Check how old your data is</h2>
+<p>PromQL can tell you. <code>timestamp()</code> on a plain selector returns when each sample was scraped, so this is the age of what an alert rule sees right now:</p>
+<div class="codehilite" style="background:#0d1117;color:#e6edf3"><pre><code>max(time() - timestamp(kube_resourcequota))</code></pre></div>
+<p>Run it a few times. On our lab, three readings 40 seconds apart gave 78, 118 and 38 seconds: a two-minute saw. On OpenShift, the interval is in the ServiceMonitor:</p>
+<div class="codehilite" style="background:#0d1117;color:#e6edf3"><pre><code>oc -n openshift-monitoring get servicemonitor kube-state-metrics \
+  -o jsonpath='{.spec.endpoints[*].interval}'</code></pre></div>
+<p>Ours said <code>2m0s</code>. Node metrics from <code>node-exporter</code> were scraped every 30 seconds on the same cluster, so the problem is specific to object state.</p>
+
+<h2>What two minutes did to our checks</h2>
+<ul>
+<li><strong>A quota forecast was late on every reading.</strong> It computed time-to-full from the poll time, on a count that was up to two minutes old. The error was a near-constant offset: 587 seconds announced against 461 actual, 464 against 338, 340 against 215.</li>
+<li><strong>"Lasted 10 minutes" fired at 11 or 12.</strong> The autoscaler check raised 11.3 minutes after the HPA hit its maximum, the disruption budget check 12.3 minutes after the PDB was created. Both appeared at the same poll, which points at the scrape, not at the checks.</li>
+<li><strong>A disk forecast froze.</strong> When writes to a test filesystem stopped, the forecast kept announcing 202 seconds left for minutes. That one is not about scrape age, but it is the same family: a reading treated as fresher than it is.</li>
+</ul>
+
+<h2>Four fixes that work in any stack</h2>
+<p>None of these is specific to Ruptura. Each one works with plain Prometheus rules.</p>
+<p><strong>1. Count forecasts down from when the data was taken.</strong> A time-to-full computed at query time on a two-minute-old value is two minutes optimistic. Subtract the sample age. For a quota, as a sketch:</p>
+<div class="codehilite" style="background:#0d1117;color:#e6edf3"><pre><code>(
+    max without (type) (kube_resourcequota{type="hard"})
+  - max without (type) (kube_resourcequota{type="used"})
+)
+/ max without (type) (deriv(kube_resourcequota{type="used"}[30m]) &gt; 0)
+- max without (type) (time() - timestamp(kube_resourcequota{type="used"}))</code></pre></div>
+<p><strong>2. Date each reading by its sample, and count it once.</strong> If you poll every 30 seconds a source scraped every two minutes, you read the same sample four times. Treating those as four observations flattens slopes and stretches durations. Key on <code>timestamp()</code> and skip repeats.</p>
+<p><strong>3. Place a state change between samples.</strong> If one scrape says "fine" and the next says "stuck", the change happened somewhere in between. Starting a 10-minute timer at the second scrape adds up to a full interval of delay. Starting it halfway between the two halves the average error. In an alert rule, the same reasoning says a <code>for: 10m</code> on a two-minute source behaves more like 11 minutes on average.</p>
+<p><strong>4. Withdraw a trend that has stopped.</strong> A slope fitted over 30 minutes keeps projecting long after the growth stops. We now withdraw a forecast when usage has not risen for longer than any pause it showed while rising, plus one sample. A leak that grows in steps keeps its forecast; a fill that stops loses it within two samples. With Prometheus alone, a guard such as <code>and delta(node_filesystem_avail_bytes[5m]) &lt; 0</code> on a disk forecast does the same job more roughly.</p>
+
+<h2>After the fixes</h2>
+<p>We reran all five tests with the same criteria and the same scoring script. Thirteen of sixteen checks passed:</p>
+<table><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Autoscaler alert (window 10 to 11 min)</td><td>11.3 min</td><td>10.9 min</td></tr>
+<tr><td>Autoscaler clears (within 6 min)</td><td>6.1 min</td><td>4.7 min</td></tr>
+<tr><td>Quota forecast accuracy</td><td>26 to 40 % late on every reading</td><td>within 25 % on every reading but the last, 1 s before full</td></tr>
+<tr><td>Disk forecast after writes stop</td><td>frozen at 202 s</td><td>withdrawn within 2 min</td></tr>
+<tr><td>Disruption budget alert (window 10 to 11 min)</td><td>12.3 min</td><td>11.9 min, still outside</td></tr>
+</tbody></table>
+<p>No control raised a finding in any run.</p>
+
+<h2>What we could not fix</h2>
+<p>The disruption budget check still missed its window. The PDB was blocking 30 seconds after creation, and the alert fired 11.4 minutes after that. With two minutes between scrapes, you only know when a state changed to within about a minute, and no amount of care in the alert logic recovers that. If a one-minute window matters to you, the fix is in the scrape interval, not in the rule.</p>
+<p>The disk forecast also failed its accuracy check on the last readings, by about 80 seconds, for a different and more interesting reason: the forecast predicts when free space reaches zero, which on ext4 comes 10.7 MB before "used" equals "size" because of filesystem metadata. Our scoring script used the second definition. The fail stands, because the rule was written before the run.</p>
+
+<h2>Everything is public</h2>
+<p>The criteria, the run and scoring scripts, and the raw results of all three runs, losses included, are in the <a href="https://github.com/benfradjselim/ruptura/tree/main/benchmark/catalog-batch-1">benchmark folder</a>. The engine change is <a href="https://github.com/benfradjselim/ruptura/commit/6f20fff">one commit</a>. The measurements come from a single-node OpenShift lab, so check the interval and the age on your own cluster before you trust any of these numbers.</p>
+<p>Ruptura is open source (Apache 2.0). If you run Kubernetes or OpenShift with Prometheus and want to try it, see <a href="https://github.com/benfradjselim/ruptura#getting-started">Getting started</a>, or <a href="https://github.com/benfradjselim/ruptura/issues/new?template=early-adopter.yml">tell me what is missing</a>.</p><div class="cta"><b>Try Ruptura</b><br>Open source, for Kubernetes and OpenShift. <a data-goatcounter-click="blog-cta" href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
+
+<footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a></footer>
+<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

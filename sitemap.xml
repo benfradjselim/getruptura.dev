@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://getruptura.dev/</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://getruptura.dev/blog/</loc><lastmod>2026-11-08</lastmod></url>
+  <url><loc>https://getruptura.dev/blog/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://getruptura.dev/blog/predict-oom-kills-promql/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://getruptura.dev/summit</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://getruptura.dev/blog/kubernetes-oomkilled-exit-code-137/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://getruptura.dev/blog/ruptura-benchmark-predict-linear/</loc><lastmod>2026-11-17</lastmod></url>
+  <url><loc>https://getruptura.dev/blog/kubernetes-alerts-two-minutes-late/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://getruptura.dev/blog/replica-leaks-siblings-flat/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://getruptura.dev/blog/openshift-cluster-alertmanager-predictive-alerts/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://getruptura.dev/blog/kubernetes-crashloopbackoff/</loc><lastmod>2026-11-09</lastmod></url>
