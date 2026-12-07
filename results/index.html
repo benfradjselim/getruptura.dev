@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting OOM kills without crying wolf: a pre-registered duel against predict_linear | Ruptura</title><meta name="description" content="A pre-registered duel on a 12-hour OpenShift run: as good as predict_linear on linear memory leaks, better on accelerating ones, and silent on healthy pods where a fast rule raised about 67 false alerts per container per day."><link rel="canonical" href="https://getruptura.dev/results/">
+<meta property="og:title" content="Predicting OOM kills without crying wolf: a pre-registered duel against predict_linear"><meta property="og:description" content="A pre-registered duel on a 12-hour OpenShift run: as good as predict_linear on linear memory leaks, better on accelerating ones, and silent on healthy pods where a fast rule raised about 67 false alerts per container per day."><meta property="og:url" content="https://getruptura.dev/results/"><meta property="og:type" content="article"><meta property="og:image" content="https://getruptura.dev/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Predicting OOM kills without crying wolf: a pre-registered duel against predict_linear", "description": "A pre-registered duel on a 12-hour OpenShift run: as good as predict_linear on linear memory leaks, better on accelerating ones, and silent on healthy pods where a fast rule raised about 67 false alerts per container per day.", "datePublished": "2026-12-07", "author": {"@type": "Person", "name": "Selim Benfradj"}, "url": "https://getruptura.dev/results/"}</script>
+<style>
+:root{--bg:#f4f5f2;--fg:#18222b;--muted:#4a5763;--line:#d6dad6;--acc:#8a6400;--soft:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#11181e;--fg:#e8ecee;--muted:#a3afb8;--line:#26323c;--acc:#f5c02e;--soft:#17212a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}nav{border-bottom:1px solid var(--line)}nav .w{display:flex;align-items:center;gap:10px;height:60px}
+nav a.brand{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--fg);text-decoration:none}nav img{width:26px;height:26px}nav .r{margin-left:auto;display:flex;gap:18px;font-size:15px}nav .r a{color:var(--muted);text-decoration:none}
+.w{max-width:760px;margin:0 auto;padding:0 20px}h1{font-size:clamp(30px,5vw,42px);line-height:1.15;letter-spacing:-.02em;margin:40px 0 10px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:30px}h2{margin-top:40px;font-size:26px;letter-spacing:-.01em}
+pre,.codehilite{border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}.codehilite pre{padding:16px;margin:0}
+code{font-family:"Martian Mono",ui-monospace,Menlo,monospace;font-size:.92em;font-size:.92em}p code,li code{background:var(--soft);padding:2px 6px;border-radius:6px}
+.yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;margin:20px 0}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}main pre,.codehilite{max-width:100%;overflow-x:auto}main{overflow-wrap:anywhere;min-width:0}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}th{background:var(--soft)}td,th{overflow-wrap:normal;word-break:normal}table code{white-space:nowrap}hr{border:0;border-top:1px solid var(--line);margin:40px 0}footer{color:var(--muted);font-size:14px;padding:40px 0 60px}
+.cta{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px;margin:30px 0}
+.brand .mark{width:34px;height:14px}.brand .mark path{fill:none;stroke:var(--fg);stroke-width:3}.brand .mark .crack{stroke:#f0b400}h1,h2,h3{letter-spacing:-.02em}a{text-decoration-color:#f0b400;text-underline-offset:3px}@media(max-width:480px){nav .r{gap:12px;font-size:14px}}@media(max-width:400px){nav .r{gap:9px;font-size:13px}nav a.brand{font-size:15px}}</style></head><body>
+<nav><div class="w"><a class="brand" href="/"><svg class="mark" viewBox="0 0 38 16" aria-hidden="true"><path d="M1 5 H17"/><path class="crack" d="M17 5 L21 11"/><path d="M21 11 H37"/></svg>Ruptura</a><div class="r"><a href="/results/">Results</a><a href="/blog/">Blog</a><a href="https://docs.getruptura.dev/">Docs</a><a data-goatcounter-click="blog-github" href="https://github.com/benfradjselim/ruptura">GitHub</a></div></div></nav>
+<main class="w"><article><h1>Predicting OOM kills without crying wolf: a pre-registered duel against predict_linear</h1><div class="meta">Selim Benfradj · December 7, 2026</div>
+<p><strong>TL;DR</strong></p>
+<ul>
+<li>We tested a new time-to-OOM forecaster, in development for Ruptura Autopilot, against Prometheus <code>predict_linear</code>, the usual way teams alert on a container about to run out of memory.</li>
+<li>The hypotheses, metrics, thresholds and analysis code were frozen and registered on OSF before any duel data existed. The test ran once, and the frozen judge scored it unchanged.</li>
+<li><strong>The pre-registered success criterion was met.</strong> As good as <code>predict_linear</code> on linear leaks, better on accelerating leaks, and silent on healthy pods where a fast <code>predict_linear</code> rule raised about 67 false alerts per container per day.</li>
+</ul>
+<h2>Why this test</h2>
+<p>An OOM kill alert that fires after the kill is too late, and one that fires all day on healthy pods gets muted. A fast <code>predict_linear</code> rule warns early but cries wolf on any pod whose memory climbs and falls back, like a Java service between two garbage collections. A slow rule stays quiet but warns late, or not at all, when a leak speeds up. We wanted to know, under rules written in advance, whether a forecaster can be early on real leaks and quiet on healthy pods at the same time.</p>
+<h2>The setup</h2>
+<ul>
+<li>One single-node OpenShift lab, 12 hours, 11 workloads with known memory patterns: linear, staircase and accelerating leaks, and four healthy controls (sawtooth, step load, level shift, brief spikes).</li>
+<li>The opponent: two <code>predict_linear</code> rules on container memory against its limit, a quiet one and a fast one, both tuned beforehand on data kept apart from the duel, so the baseline was a strong one. Ruptura's current engine ran as a third reference.</li>
+<li>What counts as a warning, a false alert, a lead time and a void run, the statistical tests and the verdict rule were all frozen and registered before launch.</li>
+</ul>
+<h2>Results</h2>
+<table>
+<thead><tr><th>Question</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Linear leaks: does it at least match <code>predict_linear</code>?</td><td><strong>Yes, non-inferior.</strong> Both caught 100 % of 62 leak cycles before the OOM kill, with no loss of warning time.</td></tr>
+<tr><td>Accelerating leaks: does it beat <code>predict_linear</code>?</td><td><strong>Yes.</strong> It warned in 95 % of 63 cycles vs 57 %, with about 5 minutes more lead time (median).</td></tr>
+<tr><td>Healthy pods with a sawtooth memory pattern: does it stay quiet where a fast <code>predict_linear</code> rule does not?</td><td><strong>Yes.</strong> 0.00 % of the time alerting and 0 false alerts, vs <strong>6.7 % of the time</strong> and <strong>about 67 false alerts per container per day</strong> for the fast <code>predict_linear</code> rule*.</td></tr>
+<tr><td>Other healthy patterns (step load, level shift, brief spikes)</td><td>0.00 % of the time alerting, vs 0.56 % to 5.42 % for the fast <code>predict_linear</code> rule.</td></tr>
+<tr><td>Silence compared with Ruptura's current engine</td><td>No more false alerts than the current engine on any healthy control (both 0.00 %).</td></tr>
+</tbody>
+</table>
+<p>* Descriptive figure, computed after the run from the same recorded alerts. The pre-registered test on the sawtooth compared alerting minutes per sawtooth period and was passed; the 6.7 % and the false alert count are not part of the scored result. Counted over the 12-hour window on the two sawtooth pods and scaled to a day, with one false alert per alerting episode. The quiet <code>predict_linear</code> rule alerted 1.3 % of the time, about 4 false alerts per container per day.</p>
+<h2>Limits</h2>
+<ul>
+<li><strong>One node, synthetic workloads.</strong> The test ran on a single-node OpenShift lab with synthetic memory patterns. It does not show behaviour on production workloads or on multi-node clusters.</li>
+<li><strong>One run.</strong> One pre-registered 12-hour run, with 11 workloads and about 230 leak cycles. It has not been replicated yet.</li>
+<li><strong>Staircase leaks remain weak.</strong> On memory growing in steps, the forecaster warned in 33 % of cycles vs 20 % for <code>predict_linear</code>. This difference is not statistically established. Staircase leaks were reported only, not scored, and remain a known limit.</li>
+<li><strong>Not shown non-inferior to Ruptura's current engine on accelerating leaks</strong> (95 % vs 98 %). The comparison was secondary in the pre-registration and does not show the new forecaster is at least as good there.</li>
+<li><strong>Two terminations</strong> reported as <code>Error</code> instead of <code>OOMKilled</code> were excluded by the pre-registered rules. Counting them changes no result.</li>
+</ul>
+<h2>What's next</h2>
+<ul>
+<li><strong>Real applications.</strong> A live test with real applications that leak (a Java service, Go and Python caches, a nightly batch job) next to healthy ones, with the forecaster in shadow mode: alerts recorded, no action taken. Pre-registered before it is scored, like this one.</li>
+<li><strong>Staircase leaks</strong>, the known weak spot, under a new pre-registered test.</li>
+<li><strong>Daily rhythms</strong>, such as nightly jobs, without false alerts.</li>
+<li><strong>Replication</strong> on other clusters and on public data.</li>
+</ul>
+<h2>Pre-registration</h2>
+<p>Registered on OSF, under embargo. The registration, with the frozen protocol and analysis code, becomes public when we publish the method, or when the embargo ends.</p>
+<div class="cta"><b>Run it with us</b><br>We are looking for a few teams for a private pilot: the forecaster runs in shadow mode on your own Kubernetes or OpenShift cluster, only reads metrics and records the alerts it would have raised, so you can compare them with your real OOM kills. Pilots run under a simple confidentiality agreement. Write to <a data-goatcounter-click="results-pilot" href="mailto:contact@getruptura.dev">contact@getruptura.dev</a>.</div>
+</article></main>
+<footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a></footer>
+<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
