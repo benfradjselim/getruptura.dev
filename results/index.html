@@ -48,6 +48,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <p>* Descriptive figure, computed after the run from the same recorded alerts. The pre-registered test on the sawtooth compared alerting minutes per sawtooth period and was passed; the 6.7 % and the false alert count are not part of the scored result. Counted over the 12-hour window on the two sawtooth pods and scaled to a day, with one false alert per alerting episode. The quiet <code>predict_linear</code> rule alerted 1.3 % of the time, about 4 false alerts per container per day.</p>
 <h2>Limits</h2>
 <ul>
+<li><strong>Leaks slower than about an hour.</strong> An unscored live trial on real runtimes showed that the forecaster almost never alerts on leaks that take longer than about an hour to cause an OOM kill. We identified the cause, in how it learns from its past forecasts, and are working on a fix before any further claim.</li>
 <li><strong>One node, synthetic workloads.</strong> The test ran on a single-node OpenShift lab with synthetic memory patterns. It does not show behaviour on production workloads or on multi-node clusters.</li>
 <li><strong>One run.</strong> One pre-registered 12-hour run, with 11 workloads and about 230 leak cycles. It has not been replicated yet.</li>
 <li><strong>Staircase leaks remain weak.</strong> On memory growing in steps, the forecaster warned in 33 % of cycles vs 20 % for <code>predict_linear</code>. This difference is not statistically established. Staircase leaks were reported only, not scored, and remain a known limit.</li>
@@ -56,7 +57,6 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 </ul>
 <h2>What's next</h2>
 <ul>
-<li><strong>Real runtimes.</strong> A live test on real runtimes (JVM, CPython, Go) with their garbage collectors: services that leak (Java, Go and Python) next to healthy ones (a Java cache with its garbage-collection sawtooth, a nightly batch job), with the forecaster in shadow mode: alerts recorded, no action taken. Pre-registered before it is scored, like this one.</li>
 <li><strong>Staircase leaks</strong>, the known weak spot, under a new pre-registered test.</li>
 <li><strong>Daily rhythms</strong>, such as nightly jobs, without false alerts.</li>
 <li><strong>Replication</strong> on other clusters and on public data.</li>
