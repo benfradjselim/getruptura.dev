@@ -20,21 +20,18 @@ type memStore struct {
 	fail bool
 }
 
-func (m *memStore) Insert(_ context.Context, r Response) (int64, error) {
+func (m *memStore) InsertUnderLimit(_ context.Context, r Response, _ time.Time, limit int) (int64, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.fail {
-		return 0, errors.New("down")
+		return 0, false, errors.New("down")
+	}
+	if len(m.rows) >= limit {
+		return 0, false, nil
 	}
 	id := int64(len(m.rows) + 1)
 	m.rows = append(m.rows, Stored{ID: id, CreatedAt: time.Date(2027, 1, 5, 9, 0, 0, 0, time.UTC), Response: r})
-	return id, nil
-}
-
-func (m *memStore) CountSince(context.Context, time.Time) (int, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.rows), nil
+	return id, true, nil
 }
 
 func (m *memStore) All(context.Context) ([]Stored, error) {

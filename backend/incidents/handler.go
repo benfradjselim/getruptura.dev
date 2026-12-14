@@ -81,25 +81,19 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request, origin string) {
 		return
 	}
 	ctx := r.Context()
-	n, err := s.Store.CountSince(ctx, s.Now().Add(-s.RateWindow))
-	if err != nil {
-		log.Printf("submit: %v", err)
-		s.fail(w, wantsJSON, http.StatusInternalServerError, []FieldError{{"form", "server error, please try again later"}})
-		return
-	}
-	if n >= s.RateLimit {
-		s.fail(w, wantsJSON, http.StatusTooManyRequests, []FieldError{{"form", "too many answers right now, please try again in a few minutes"}})
-		return
-	}
 	resp, errs := Parse(r.PostForm)
 	if len(errs) > 0 {
 		s.fail(w, wantsJSON, http.StatusBadRequest, errs)
 		return
 	}
-	id, err := s.Store.Insert(ctx, resp)
+	id, accepted, err := s.Store.InsertUnderLimit(ctx, resp, s.Now().Add(-s.RateWindow), s.RateLimit)
 	if err != nil {
 		log.Printf("submit: %v", err)
 		s.fail(w, wantsJSON, http.StatusInternalServerError, []FieldError{{"form", "server error, please try again later"}})
+		return
+	}
+	if !accepted {
+		s.fail(w, wantsJSON, http.StatusTooManyRequests, []FieldError{{"form", "too many answers right now, please try again in a few minutes"}})
 		return
 	}
 	// The answer is saved; a failed e-mail must not lose it or fail the form.

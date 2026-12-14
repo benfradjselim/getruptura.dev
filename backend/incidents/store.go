@@ -19,8 +19,9 @@ type Stored struct {
 
 // Store keeps the responses.
 type Store interface {
-	Insert(ctx context.Context, r Response) (int64, error)
-	CountSince(ctx context.Context, since time.Time) (int, error)
+	// InsertUnderLimit stores r unless limit answers or more arrived since
+	// that time; the count and the insert are atomic.
+	InsertUnderLimit(ctx context.Context, r Response, since time.Time, limit int) (id int64, accepted bool, err error)
 	All(ctx context.Context) ([]Stored, error)
 	// Delete removes the responses with these ids or this e-mail and returns
 	// how many went.
@@ -55,25 +56,38 @@ func NewPGStore(ctx context.Context, url string) (*PGStore, error) {
 	return &PGStore{pool: pool}, nil
 }
 
-func (s *PGStore) Insert(ctx context.Context, r Response) (int64, error) {
+// rateLockKey serialises the count and the insert of concurrent answers.
+const rateLockKey = 7406150001
+
+func (s *PGStore) InsertUnderLimit(ctx context.Context, r Response, since time.Time, limit int) (int64, bool, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, false, fmt.Errorf("begin: %w", err)
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck // no-op after commit
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, rateLockKey); err != nil {
+		return 0, false, fmt.Errorf("lock: %w", err)
+	}
+	var n int
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM incident_responses WHERE created_at >= $1`, since).Scan(&n); err != nil {
+		return 0, false, fmt.Errorf("count: %w", err)
+	}
+	if n >= limit {
+		return 0, false, nil
+	}
 	var id int64
-	err := s.pool.QueryRow(ctx, `INSERT INTO incident_responses (`+columns+`)
+	err = tx.QueryRow(ctx, `INSERT INTO incident_responses (`+columns+`)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
 		r.Lang, r.Ref, r.Sector, r.Country, strings.Join(r.Platforms, ","), r.Clusters, r.Incident, r.Scope, r.Discovered,
 		r.DetectDelay, r.ResolveDelay, r.Resolution, r.WarningSigns, r.WarningDetail, r.Helped, r.WantsResults, r.WantsCall, r.Email,
 	).Scan(&id)
 	if err != nil {
-		return 0, fmt.Errorf("insert: %w", err)
+		return 0, false, fmt.Errorf("insert: %w", err)
 	}
-	return id, nil
-}
-
-func (s *PGStore) CountSince(ctx context.Context, since time.Time) (int, error) {
-	var n int
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM incident_responses WHERE created_at >= $1`, since).Scan(&n); err != nil {
-		return 0, fmt.Errorf("count: %w", err)
+	if err := tx.Commit(ctx); err != nil {
+		return 0, false, fmt.Errorf("commit: %w", err)
 	}
-	return n, nil
+	return id, true, nil
 }
 
 func (s *PGStore) All(ctx context.Context) ([]Stored, error) {

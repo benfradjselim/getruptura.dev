@@ -11,23 +11,44 @@ import (
 	"time"
 )
 
+// setupTimeout bounds the database connection at start-up, which can be slow
+// while a serverless database wakes up.
+const setupTimeout = 15 * time.Second
+
 var (
-	setup   sync.Once
+	setupMu sync.Mutex
 	server  *Server
-	initErr error
 )
+
+// current returns the server, building it on first use. A failed setup is
+// not kept: the next request tries again.
+func current(ctx context.Context) (*Server, error) {
+	setupMu.Lock()
+	defer setupMu.Unlock()
+	if server != nil {
+		return server, nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, setupTimeout)
+	defer cancel()
+	s, err := FromEnv(ctx)
+	if err != nil {
+		return nil, err
+	}
+	server = s
+	return server, nil
+}
 
 // Handle is the Scaleway Serverless Functions entry point. Configuration
 // comes from the environment; secrets are set as secret variables of the
 // function, never in this repository.
 func Handle(w http.ResponseWriter, r *http.Request) {
-	setup.Do(func() { server, initErr = FromEnv(context.Background()) })
-	if initErr != nil {
-		log.Printf("setup: %v", initErr)
+	s, err := current(r.Context())
+	if err != nil {
+		log.Printf("setup: %v", err)
 		http.Error(w, "server error", http.StatusInternalServerError)
 		return
 	}
-	server.ServeHTTP(w, r)
+	s.ServeHTTP(w, r)
 }
 
 // FromEnv builds the server:
