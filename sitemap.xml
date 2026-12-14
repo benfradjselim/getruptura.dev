@@ -13,6 +13,8 @@
   <url><loc>https://getruptura.dev/blog/kubernetes-crashloopbackoff/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://getruptura.dev/failures/</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://getruptura.dev/rules/</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://getruptura.dev/en/incidents/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getruptura.dev/incidents/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getruptura.dev/failures/resource-quota-exhausted/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getruptura.dev/failures/admission-refused/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getruptura.dev/failures/webhook-failing/</loc><lastmod>2026-12-14</lastmod></url>
