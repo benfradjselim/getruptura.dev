@@ -37,7 +37,7 @@ or we say it does not.</p>
   speeds, a periodic spike, crash loops, missing images and mounts, CPU throttling, a stuck
   rollout, a replica that diverges, a bad release).</li>
 <li>Ruptura 8.7.8, the published image, running with its default detection settings and
-  frozen from 11 November (no restart during any scored window).</li>
+  frozen from 11 November 2026 (no restart during any scored window).</li>
 <li>Opponent: two <code>predict_linear</code> settings on container memory against its limit, a quiet one
   (30 min of history, 30 min ahead) and a fast one (10 min, 30 min), plus a rule set for the
   detection faults with their own <code>for</code> delays.</li>
@@ -45,7 +45,7 @@ or we say it does not.</p>
   measured, when a run is void. A void run is rerun once with the same rules, never rescored.</li>
 </ul>
 <p>Scripts, rules and raw outputs: https://github.com/benfradjselim/ruptura/tree/main/benchmark
-(scripts published on 14 November, before the main benchmark day, byte-identical to the frozen versions).</p>
+(scripts published on 14 November 2026, before the main benchmark day, byte-identical to the frozen versions).</p>
 <h2>Results</h2>
 <h3>1. Memory failures, 12 hours (part A)</h3>
 <table>
@@ -224,7 +224,7 @@ raised false warnings on the heavy version's warm-up and during rollbacks. Both 
 <h2>Where Ruptura lost, and what we are doing about it</h2>
 <ul>
 <li><strong>Bad release (F2):</strong> the rule warned about 10 minutes earlier, and Ruptura raised false warnings on a heavy version's warm-up and during rollbacks. Fix in progress, to be measured under a new pre-registered test.</li>
-<li><strong>Replicas unavailable:</strong> a Deployment with one unschedulable replica is named <code>startup_stuck</code> (the Pending pod), not <code>replicas_unavailable</code>, and 4 minutes later than the rule. We saw it in the dry run on 11 November and chose not to change the engine before the test.</li>
+<li><strong>Replicas unavailable:</strong> a Deployment with one unschedulable replica is named <code>startup_stuck</code> (the Pending pod), not <code>replicas_unavailable</code>, and 4 minutes later than the rule. We saw it in the dry run on 11 November 2026 and chose not to change the engine before the test.</li>
 <li><strong>OOM kill named wrong:</strong> Ruptura flagged the failing workload 8 minutes before the rule, but called it a crash loop. Detection is right, the label is not.</li>
 <li><strong>More findings on healthy workloads:</strong> all real CPU throttling, but more than the rules raise. Whether throttling at that level deserves a finding is a product question we will settle openly.</li>
 </ul>
@@ -243,7 +243,7 @@ raised false warnings on the heavy version's warm-up and during rollbacks. Both 
 <p>If you run it and it misses a failure, open an issue with what happened. That is the most
 useful thing you can send us. We are also looking for a few teams who want to run it on real
 clusters with us: <a href="https://github.com/benfradjselim/ruptura/issues/new?template=early-adopter.yml">become an early adopter</a>.</p>
-<p>We will present this live at Red Hat Summit Paris on 24 November.</p><div class="cta"><b>Try Ruptura</b><br>Open source, for Kubernetes and OpenShift. <a data-goatcounter-click="blog-cta" href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
+<p>We will present this live at Red Hat Summit Paris on 24 November 2026.</p><div class="cta"><b>Try Ruptura</b><br>Open source, for Kubernetes and OpenShift. <a data-goatcounter-click="blog-cta" href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
