@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ruptura: know which pod fails next, and when</title>
-<meta name="description" content="Ruptura is an open-source operator for Kubernetes and OpenShift that names the failure coming: what breaks, the minute it lands, the window around it, and what to do. No agent, reads the Prometheus you have.">
-<meta property="og:title" content="Ruptura: know which pod fails next, and when">
+<title>Ruptura: know which Kubernetes failure is coming</title>
+<meta name="description" content="Ruptura is an open-source operator for Kubernetes and OpenShift. It forecasts the failures that can be seen coming, detects the others fast, and stays quiet on healthy workloads. No agent, reads the Prometheus you have.">
+<meta property="og:title" content="Ruptura: know which Kubernetes failure is coming">
 <meta property="og:description" content="Open-source failure prediction for Kubernetes and OpenShift. Recorded live: an OOM kill predicted 21 minutes ahead, inside its window.">
 <meta property="og:url" content="https://getruptura.dev/">
 <meta property="og:type" content="website">
@@ -277,9 +277,9 @@ pre { max-width: 100%; overflow-x: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <p class="eyebrow"><b>8.7.8</b> Kubernetes and OpenShift · on OperatorHub</p>
-        <h1>Know which pod fails next, <em>and when.</em></h1>
-        <p class="lede">Ruptura reads the Prometheus and the events your cluster already has, and names the failure coming: what breaks, the minute it lands, the window around it, and what to do before it happens.</p>
+        <p class="eyebrow"><b data-sync="version">8.9.0</b> · operator <span data-sync="operator">1.5.1</span> · Kubernetes and OpenShift · on OperatorHub</p>
+        <h1>Know which Kubernetes failure is coming, <em>and stay quiet when nothing is.</em></h1>
+        <p class="lede">Ruptura reads the Prometheus and the events your cluster already has. When a failure can be seen coming, it tells you what breaks, when, and what to do before it happens. When it cannot, Ruptura names it as soon as it starts.</p>
         <div class="ctas">
           <a data-goatcounter-click="get-started-hero" class="btn primary" href="#install">Install on your cluster</a>
           <a data-goatcounter-click="star-github-hero" class="btn" href="https://github.com/benfradjselim/ruptura">Star on GitHub</a>
@@ -387,7 +387,7 @@ pre { max-width: 100%; overflow-x: auto; }
       </div>
       <a class="more" data-goatcounter-click="failure-modes" href="https://docs.getruptura.dev/failures/">Every rule in the failure modes reference →</a>
       <a class="more" data-goatcounter-click="rules-pack" href="/rules/">Free: 9 predictive Prometheus alert rules to copy today →</a>
-      <a class="more" data-goatcounter-click="failure-catalog" href="/failures/">The open catalog: 67 Kubernetes and OpenShift failures, and which ones can be seen coming →</a>
+      <a class="more" data-goatcounter-click="failure-catalog" href="/failures/">The open catalog: <span data-sync="catalog-total">68</span> Kubernetes and OpenShift failures, and which ones can be seen coming →</a>
     </div>
   </section>
 
@@ -411,7 +411,7 @@ pre { max-width: 100%; overflow-x: auto; }
         <h2 class="title" style="margin-bottom:22px">Nothing new to run on your workloads.</h2>
         <ul class="points">
           <li><b>Reads what you have</b><span>The cluster's Prometheus or Thanos and the Kubernetes API. No sidecar, no agent, no code change.</span></li>
-          <li><b>Speaks where you look</b><span>Native alerts in Alertmanager, its own console and a REST API; the OpenShift console plugin ships in the next release.</span></li>
+          <li><b>Speaks where you look</b><span>Native alerts in Alertmanager, its own console, a REST API, and on OpenShift a console plugin: Observe &gt; Ruptures and a Ruptura tab on each workload.</span></li>
           <li><b>Knows who calls whom</b><span>Builds the call graph from Services, Routes and env, and names the callers a failure can take down.</span></li>
         </ul>
       </div>
@@ -422,7 +422,7 @@ pre { max-width: 100%; overflow-x: auto; }
     <div class="wrap">
       <div class="sec-head">
         <div><p class="label">Measured, losses included</p><h2 class="title">Against the rules teams write today.</h2><video class="bench-video" controls playsinline preload="metadata" poster="/video/ruptura-benchmark-poster.jpg" style="display:block;width:100%;max-width:420px;margin:24px auto;background:#000"><source src="/video/ruptura-benchmark.mp4" type="video/mp4"></video></div>
-        <p>Twelve hours on our OpenShift 4.22 lab on 16 November, plus targeted runs on 13 and 14 November, with rules and criteria published before any data. The opponent is the rule teams already run: <span class="mono">predict_linear</span> on the same metrics.</p>
+        <p>Twelve hours on our OpenShift 4.22 lab on 16 November 2026, plus targeted runs on 13 and 14 November 2026, with rules and criteria published before any data. The opponent is the rule teams already run: <span class="mono">predict_linear</span> on the same metrics.</p>
       </div>
       <div class="bench">
         <table>
@@ -441,6 +441,7 @@ pre { max-width: 100%; overflow-x: auto; }
       <p class="bench-note">Published as measured, wins and losses alike: <a data-goatcounter-click="home-bench-report" href="/blog/ruptura-benchmark-predict-linear/">the full report</a> · <a data-goatcounter-click="home-bench-github" href="https://github.com/benfradjselim/ruptura/tree/main/benchmark">scripts, rules and raw outputs</a>. Rerun it on your own cluster.</p>
       <p class="bench-note"><b>Survey:</b> <a data-goatcounter-click="home-incidents-en" href="/en/incidents/">tell us about the last incident you wish you had seen coming</a> (5 minutes, anonymous; results shared with everyone who takes part). <a data-goatcounter-click="home-incidents-fr" href="/incidents/" hreflang="fr">En français</a>.</p>
       <p class="bench-note"><b>New, 7 December:</b> <a data-goatcounter-click="home-results" href="/results/">predicting OOM kills without crying wolf, a pre-registered duel against predict_linear</a>. Silent on healthy pods where a fast rule raised about 67 false alerts per container per day.</p>
+      <p class="bench-note"><b>7 December 2026:</b> <a data-goatcounter-click="home-results" href="/results/">a pre-registered duel against predict_linear</a> of a memory forecaster still in development, not in this release. Over 12 hours on one lab: as good on linear leaks, ahead on accelerating ones, and quiet on healthy sawtooth pods. Leaks slower than about an hour are a known limit.</p>
     </div>
   </section>
 
@@ -487,7 +488,7 @@ oc apply -f https://raw.githubusercontent.com/benfradjselim/\
         <p>Practical write-ups on Kubernetes and OpenShift failures, with the rules you can copy today.</p>
       </div>
       <div class="posts">
-        <a data-goatcounter-click="home-blog-promql" href="/blog/predict-oom-kills-promql/"><h3>Predict OOM kills 30 minutes ahead with one PromQL alert</h3><p>A copy-paste Prometheus rule, and where it breaks.</p></a>
+        <a data-goatcounter-click="home-blog-promql" href="/blog/predict-oom-kills-promql/"><h3>Warn before an OOM kill with one PromQL alert</h3><p>A copy-paste Prometheus rule, what it caught in our benchmark, and where it breaks.</p></a>
         <a data-goatcounter-click="home-blog-137" href="/blog/kubernetes-oomkilled-exit-code-137/"><h3>OOMKilled, exit code 137: why it happens</h3><p>The five real causes, and how to find yours in five minutes.</p></a>
         <a data-goatcounter-click="home-blog-openshift" href="/blog/openshift-cluster-alertmanager-predictive-alerts/"><h3>Predictive alerts in the OpenShift cluster Alertmanager</h3><p>Routes, silences and inhibition you already have.</p></a>
       </div>
@@ -499,7 +500,7 @@ oc apply -f https://raw.githubusercontent.com/benfradjselim/\
     <div class="wrap">
       <div>
         <h2>Read-only by design. Looking for early adopters.</h2>
-        <p>Ruptura only reads your cluster and never changes your workloads, so you can run it next to production. It covers 31 of the 67 failures in the <a href="/failures/">open failure catalog</a> today, 10 of them tested on a lab cluster, and each release adds more. Try it and shape what it predicts next.</p>
+        <p>Ruptura only reads your cluster and never changes your workloads, so you can run it next to production. Of the <span data-sync="catalog-total">68</span> failures in the <a href="/failures/">open failure catalog</a>, <span data-sync="catalog-tested">10</span> are tested on a lab cluster with published results and <span data-sync="catalog-implemented">5</span> more were caught on the lab; <span data-sync="catalog-coded">51</span> run in the engine and are being checked on the lab one batch at a time. Try it and shape what it predicts next.</p>
       </div>
       <div class="ctas">
         <a data-goatcounter-click="early-adopter" class="btn primary" href="https://github.com/benfradjselim/ruptura/issues/new?template=early-adopter.yml">Become an early adopter</a>
