@@ -67,7 +67,8 @@ func Message(from, to string, id int64, r Response, now time.Time) []byte {
 	fmt.Fprintf(&b, "Subject: %s\r\n", mime.QEncoding.Encode("utf-8", Subject(id, r)))
 	fmt.Fprintf(&b, "Date: %s\r\n", now.Format(time.RFC1123Z))
 	b.WriteString("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n")
-	b.WriteString(strings.ReplaceAll(Body(id, r), "\n", "\r\n"))
+	// Browsers send \r\n in text areas: normalise to \n, then to CRLF.
+	b.WriteString(strings.ReplaceAll(strings.ReplaceAll(Body(id, r), "\r\n", "\n"), "\n", "\r\n"))
 	return []byte(b.String())
 }
 

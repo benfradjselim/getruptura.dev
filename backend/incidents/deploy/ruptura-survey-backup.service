@@ -8,6 +8,7 @@ Group=ruptura-survey
 EnvironmentFile=/etc/ruptura-survey/env
 ExecStart=/usr/local/bin/survey-api -backup /var/backups/ruptura-survey
 NoNewPrivileges=yes
+PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/lib/ruptura-survey /var/backups/ruptura-survey

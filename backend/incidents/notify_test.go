@@ -93,6 +93,10 @@ func TestMessageHeaders(t *testing.T) {
 	if !ok || !strings.Contains(head, "Content-Type: text/plain; charset=utf-8") || strings.Contains(head, "etcd ran out") {
 		t.Errorf("headers wrong or answer text in headers:\n%s", head)
 	}
+	r.Incident = "a\r\nb"
+	if body := string(Message("f", "t", 3, r, time.Now())); strings.Contains(body, "\r\r\n") {
+		t.Error("browser line breaks doubled")
+	}
 	if _, err := textproto.NewReader(bufio.NewReader(strings.NewReader(msg))).ReadMIMEHeader(); err != nil {
 		t.Errorf("headers do not parse: %v", err)
 	}
