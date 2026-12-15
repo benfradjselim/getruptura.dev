@@ -1,0 +1,26 @@
+[Unit]
+Description=Ruptura incident survey API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ruptura-survey
+Group=ruptura-survey
+EnvironmentFile=/etc/ruptura-survey/env
+ExecStart=/usr/local/bin/survey-api
+Restart=on-failure
+RestartSec=5
+StateDirectory=ruptura-survey
+StateDirectoryMode=0700
+MemoryMax=96M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/ruptura-survey
+
+[Install]
+WantedBy=multi-user.target

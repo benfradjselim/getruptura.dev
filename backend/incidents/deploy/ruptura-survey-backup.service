@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily copy of the incident survey database
+
+[Service]
+Type=oneshot
+User=ruptura-survey
+Group=ruptura-survey
+EnvironmentFile=/etc/ruptura-survey/env
+ExecStart=/usr/local/bin/survey-api -backup /var/backups/ruptura-survey
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/ruptura-survey /var/backups/ruptura-survey

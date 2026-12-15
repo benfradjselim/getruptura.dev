@@ -1,0 +1,15 @@
+# No access log: Caddy keeps no client address.
+survey-api.getruptura.dev {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy 127.0.0.1:8081
+	header -Server
+}
+
+# Preview of the survey pages, removed once the survey is live.
+survey-preview.getruptura.dev {
+	root * /srv/survey-preview
+	file_server
+	header -Server
+}
