@@ -1,5 +1,5 @@
 // Package incidents receives the answers to the incident survey of
-// getruptura.dev/incidents, stores them in PostgreSQL in the EU, sends a
+// getruptura.dev/incidents, stores them in SQLite on a server in Paris, sends a
 // notification e-mail and exports them as CSV. It keeps no cookie and never
 // reads or stores the client address.
 package incidents

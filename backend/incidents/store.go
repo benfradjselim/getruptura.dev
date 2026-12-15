@@ -2,12 +2,12 @@ package incidents
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	_ "modernc.org/sqlite" // pure Go driver, no cgo
 )
 
 // Stored is a response with the id and time the store gave it.
@@ -28,90 +28,133 @@ type Store interface {
 	Delete(ctx context.Context, ids []int64, email string) (int64, error)
 }
 
+// timeFormat sorts as text in time order, so created_at compares as a string.
+const timeFormat = "2006-01-02T15:04:05Z"
+
 const schema = `CREATE TABLE IF NOT EXISTS incident_responses (
-	id bigserial PRIMARY KEY,
-	created_at timestamptz NOT NULL DEFAULT now(),
-	lang text NOT NULL, ref text NOT NULL, sector text NOT NULL, country text NOT NULL,
-	platforms text NOT NULL, clusters text NOT NULL, incident text NOT NULL, scope text NOT NULL,
-	discovered text NOT NULL, detect_delay text NOT NULL, resolve_delay text NOT NULL,
-	resolution text NOT NULL, warning_signs text NOT NULL, warning_detail text NOT NULL,
-	helped text NOT NULL, wants_results boolean NOT NULL, wants_call boolean NOT NULL, email text NOT NULL)`
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	created_at TEXT NOT NULL,
+	lang TEXT NOT NULL, ref TEXT NOT NULL, sector TEXT NOT NULL, country TEXT NOT NULL,
+	platforms TEXT NOT NULL, clusters TEXT NOT NULL, incident TEXT NOT NULL, scope TEXT NOT NULL,
+	discovered TEXT NOT NULL, detect_delay TEXT NOT NULL, resolve_delay TEXT NOT NULL,
+	resolution TEXT NOT NULL, warning_signs TEXT NOT NULL, warning_detail TEXT NOT NULL,
+	helped TEXT NOT NULL, wants_results INTEGER NOT NULL, wants_call INTEGER NOT NULL, email TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS incident_responses_created ON incident_responses (created_at)`
 
 const columns = `lang, ref, sector, country, platforms, clusters, incident, scope, discovered,
 	detect_delay, resolve_delay, resolution, warning_signs, warning_detail, helped, wants_results, wants_call, email`
 
-// PGStore keeps the responses in PostgreSQL.
-type PGStore struct{ pool *pgxpool.Pool }
-
-// NewPGStore connects and creates the table if it is missing.
-func NewPGStore(ctx context.Context, url string) (*PGStore, error) {
-	pool, err := pgxpool.New(ctx, url)
-	if err != nil {
-		return nil, fmt.Errorf("connect: %w", err)
-	}
-	if _, err := pool.Exec(ctx, schema); err != nil {
-		pool.Close()
-		return nil, fmt.Errorf("create table: %w", err)
-	}
-	return &PGStore{pool: pool}, nil
+// SQLiteStore keeps the responses in one SQLite file. One connection
+// serialises every query, which is plenty for a survey and makes the
+// count-then-insert of the rate limit atomic.
+type SQLiteStore struct {
+	db  *sql.DB
+	now func() time.Time
 }
 
-// rateLockKey serialises the count and the insert of concurrent answers.
-const rateLockKey = 7406150001
+// OpenSQLite opens (or creates) the database file and its table.
+func OpenSQLite(ctx context.Context, path string) (*SQLiteStore, error) {
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)")
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", path, err)
+	}
+	db.SetMaxOpenConns(1)
+	if _, err := db.ExecContext(ctx, schema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("create table: %w", err)
+	}
+	return &SQLiteStore{db: db, now: time.Now}, nil
+}
 
-func (s *PGStore) InsertUnderLimit(ctx context.Context, r Response, since time.Time, limit int) (int64, bool, error) {
-	tx, err := s.pool.Begin(ctx)
+// Close closes the database.
+func (s *SQLiteStore) Close() error { return s.db.Close() }
+
+func (s *SQLiteStore) InsertUnderLimit(ctx context.Context, r Response, since time.Time, limit int) (int64, bool, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, false, fmt.Errorf("begin: %w", err)
 	}
-	defer tx.Rollback(ctx) //nolint:errcheck // no-op after commit
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, rateLockKey); err != nil {
-		return 0, false, fmt.Errorf("lock: %w", err)
-	}
+	defer tx.Rollback() //nolint:errcheck // no-op after commit
 	var n int
-	if err := tx.QueryRow(ctx, `SELECT count(*) FROM incident_responses WHERE created_at >= $1`, since).Scan(&n); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM incident_responses WHERE created_at >= ?`,
+		since.UTC().Format(timeFormat)).Scan(&n); err != nil {
 		return 0, false, fmt.Errorf("count: %w", err)
 	}
 	if n >= limit {
 		return 0, false, nil
 	}
-	var id int64
-	err = tx.QueryRow(ctx, `INSERT INTO incident_responses (`+columns+`)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
-		r.Lang, r.Ref, r.Sector, r.Country, strings.Join(r.Platforms, ","), r.Clusters, r.Incident, r.Scope, r.Discovered,
-		r.DetectDelay, r.ResolveDelay, r.Resolution, r.WarningSigns, r.WarningDetail, r.Helped, r.WantsResults, r.WantsCall, r.Email,
-	).Scan(&id)
+	res, err := tx.ExecContext(ctx, `INSERT INTO incident_responses (created_at, `+columns+`)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		s.now().UTC().Format(timeFormat), r.Lang, r.Ref, r.Sector, r.Country, strings.Join(r.Platforms, ","), r.Clusters,
+		r.Incident, r.Scope, r.Discovered, r.DetectDelay, r.ResolveDelay, r.Resolution, r.WarningSigns, r.WarningDetail,
+		r.Helped, r.WantsResults, r.WantsCall, r.Email)
 	if err != nil {
 		return 0, false, fmt.Errorf("insert: %w", err)
 	}
-	if err := tx.Commit(ctx); err != nil {
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, false, fmt.Errorf("insert id: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
 		return 0, false, fmt.Errorf("commit: %w", err)
 	}
 	return id, true, nil
 }
 
-func (s *PGStore) All(ctx context.Context) ([]Stored, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, created_at, `+columns+` FROM incident_responses ORDER BY id`)
+func (s *SQLiteStore) All(ctx context.Context) ([]Stored, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, created_at, `+columns+` FROM incident_responses ORDER BY id`)
 	if err != nil {
 		return nil, fmt.Errorf("select: %w", err)
 	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (Stored, error) {
+	defer rows.Close()
+	var out []Stored
+	for rows.Next() {
 		var st Stored
-		var platforms string
-		err := row.Scan(&st.ID, &st.CreatedAt, &st.Lang, &st.Ref, &st.Sector, &st.Country, &platforms, &st.Clusters,
+		var created, platforms string
+		if err := rows.Scan(&st.ID, &created, &st.Lang, &st.Ref, &st.Sector, &st.Country, &platforms, &st.Clusters,
 			&st.Incident, &st.Scope, &st.Discovered, &st.DetectDelay, &st.ResolveDelay, &st.Resolution,
-			&st.WarningSigns, &st.WarningDetail, &st.Helped, &st.WantsResults, &st.WantsCall, &st.Email)
+			&st.WarningSigns, &st.WarningDetail, &st.Helped, &st.WantsResults, &st.WantsCall, &st.Email); err != nil {
+			return nil, fmt.Errorf("scan: %w", err)
+		}
+		if st.CreatedAt, err = time.Parse(timeFormat, created); err != nil {
+			return nil, fmt.Errorf("row %d: %w", st.ID, err)
+		}
 		if platforms != "" {
 			st.Platforms = strings.Split(platforms, ",")
 		}
-		return st, err
-	})
+		out = append(out, st)
+	}
+	return out, rows.Err()
 }
 
-func (s *PGStore) Delete(ctx context.Context, ids []int64, email string) (int64, error) {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM incident_responses WHERE id = ANY($1) OR ($2 <> '' AND lower(email) = lower($2))`, ids, email)
+func (s *SQLiteStore) Delete(ctx context.Context, ids []int64, email string) (int64, error) {
+	var conds []string
+	var args []any
+	if len(ids) > 0 {
+		conds = append(conds, "id IN (?"+strings.Repeat(",?", len(ids)-1)+")")
+		for _, id := range ids {
+			args = append(args, id)
+		}
+	}
+	if email != "" {
+		conds = append(conds, "lower(email) = lower(?)")
+		args = append(args, email)
+	}
+	if len(conds) == 0 {
+		return 0, nil
+	}
+	res, err := s.db.ExecContext(ctx, `DELETE FROM incident_responses WHERE `+strings.Join(conds, " OR "), args...)
 	if err != nil {
 		return 0, fmt.Errorf("delete: %w", err)
 	}
-	return tag.RowsAffected(), nil
+	return res.RowsAffected()
+}
+
+// Backup writes a consistent copy of the database to path, which must not
+// exist yet.
+func (s *SQLiteStore) Backup(ctx context.Context, path string) error {
+	if _, err := s.db.ExecContext(ctx, `VACUUM INTO ?`, path); err != nil {
+		return fmt.Errorf("backup to %s: %w", path, err)
+	}
+	return nil
 }

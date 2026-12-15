@@ -1,9 +1,10 @@
 # Incident survey API
 
-Receives the answers of [getruptura.dev/incidents](https://getruptura.dev/incidents/) and [/en/incidents](https://getruptura.dev/en/incidents/). The pages are static (GitHub Pages); this function runs on Scaleway in Paris (`fr-par`):
+Receives the answers of [getruptura.dev/incidents](https://getruptura.dev/incidents/) and [/en/incidents](https://getruptura.dev/en/incidents/). The pages are static (GitHub Pages); this small Go service runs on a server in Paris behind Caddy at `survey-api.getruptura.dev`:
 
-- Serverless Functions (Go) for the endpoint, Serverless SQL Database (PostgreSQL) for the answers, Transactional Email for the notification.
-- No cookie. The code never reads the client address, so no IP is stored.
+- Answers in one SQLite file, copied every night (30 copies kept).
+- A notification e-mail to contact@getruptura.dev for each answer, through Gmail SMTP with an app password. `[20 min call]` leads the subject when the person accepts a call.
+- No cookie, no access log, and the code never reads the client address, so no IP is stored.
 - Anti-spam: a hidden trap field (answer dropped silently) and a global limit of 20 answers per 10 minutes (no per-client key kept).
 
 | Endpoint | Use |
@@ -14,36 +15,31 @@ Receives the answers of [getruptura.dev/incidents](https://getruptura.dev/incide
 
 The pages are built by `python3 backend/pages/build_incidents.py` (French and English from one template). Choice codes there must match `form.go`.
 
-## Tests
+## Build and test
 
 ```
-go test -race -cover .                                  # unit tests
-TEST_DATABASE_URL=postgres://... go test -run PGStore . # store, against a real PostgreSQL
+go test -race -cover ./...
+CGO_ENABLED=0 go build -trimpath -o survey-api ./cmd/survey-api
 ```
 
-## Configuration
+## Install
 
-| Variable | Secret | Value |
-|---|---|---|
-| `DATABASE_URL` | yes | Connection string of the Serverless SQL database |
-| `EXPORT_TOKEN` | yes | Long random string (`openssl rand -hex 32`) |
-| `TEM_SECRET_KEY` | yes | Secret key of an API key allowed to send e-mail |
-| `SCW_PROJECT_ID` | no | Project id |
-| `NOTIFY_FROM` / `NOTIFY_TO` | no | `survey@getruptura.dev` / `contact@getruptura.dev` |
-| `ALLOWED_ORIGINS` | no | `https://getruptura.dev`, plus the preview origin while testing |
-
-## Deploy (Scaleway CLI)
+Files in `deploy/`: the service, the nightly backup service and timer, the Caddyfile and an example environment file.
 
 ```
-scw sdb-sql database create name=incidents cpu-min=0 cpu-max=1 region=fr-par
-scw function namespace create name=survey region=fr-par
-cd backend/incidents && zip -r ../incidents.zip . -x 'cmd/*' '*_test.go'
-scw function function create namespace-id=<ns> name=incidents runtime=go123 handler=Handle \
-  min-scale=0 max-scale=2 memory-limit=128 http-option=redirected region=fr-par \
-  environment-variables.SCW_PROJECT_ID=<project> environment-variables.ALLOWED_ORIGINS=https://getruptura.dev \
-  secret-environment-variables.0.key=DATABASE_URL secret-environment-variables.0.value=<url> ...
-scw function function deploy function-id=<id> zip-file=../incidents.zip runtime=go123
-scw function domain create function-id=<id> hostname=survey-api.getruptura.dev
+useradd --system --home /var/lib/ruptura-survey --shell /usr/sbin/nologin ruptura-survey
+install -m 755 survey-api /usr/local/bin/survey-api
+install -d -m 700 -o ruptura-survey -g ruptura-survey /var/backups/ruptura-survey
+install -d -m 700 /etc/ruptura-survey && install -m 600 deploy/env.example /etc/ruptura-survey/env   # then fill it
+cp deploy/ruptura-survey*.service deploy/ruptura-survey-backup.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now ruptura-survey ruptura-survey-backup.timer
 ```
 
-DNS (Porkbun): `survey-api` CNAME to the function's domain; the SPF and DKIM records Transactional Email gives for `getruptura.dev`.
+Secrets (`EXPORT_TOKEN`, `SMTP_PASSWORD`) exist only in `/etc/ruptura-survey/env` on the server.
+
+Export: `curl -H "Authorization: Bearer $EXPORT_TOKEN" https://survey-api.getruptura.dev/export.csv -o answers.csv`
+
+## Backups and deletion requests
+
+- Nightly copy on the server (`/var/backups/ruptura-survey`, 30 kept) and a weekly encrypted copy (AES-256, key only on the server and with the owner) in Oracle Object Storage, Paris region, sent through a write-only link without listing and deleted after 56 days by the bucket's lifecycle rule (8 copies).
+- Deletion request: `survey-api -purge-email ADDR -backup /var/backups/ruptura-survey` (as the service user, with its environment) deletes the person's answers from the database and from every nightly copy at once. Weekly offsite copies are not rewritten (the link is write-only): they are deleted automatically within 8 weeks, are never read except to restore, and any restore re-applies pending deletion requests before use. Tell the person so in the reply.
