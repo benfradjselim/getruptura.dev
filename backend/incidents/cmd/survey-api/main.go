@@ -2,6 +2,9 @@
 //
 //	survey-api                  serve on LISTEN_ADDR (default 127.0.0.1:8081)
 //	survey-api -backup DIR      write a dated copy of the database to DIR and exit
+//	survey-api -purge-email ADDR -backup DIR
+//	                            delete every answer with this e-mail from the
+//	                            database and from each copy in DIR (RGPD request)
 package main
 
 import (
@@ -25,6 +28,7 @@ const keepBackups = 30
 
 func main() {
 	backupDir := flag.String("backup", "", "write a dated copy of the database to this directory and exit")
+	purgeEmail := flag.String("purge-email", "", "delete the answers of this e-mail from the database and the copies in -backup, then exit")
 	flag.Parse()
 	cfg, err := incidents.ConfigFrom(os.Getenv)
 	if err != nil {
@@ -37,6 +41,12 @@ func main() {
 		log.Fatal(err)
 	}
 	defer store.Close()
+	if *purgeEmail != "" {
+		if err := purge(ctx, store, *purgeEmail, *backupDir); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if *backupDir != "" {
 		if err := backup(ctx, store, *backupDir); err != nil {
 			log.Fatal(err)
@@ -93,5 +103,44 @@ func backup(ctx context.Context, store *incidents.SQLiteStore, dir string) error
 		old = old[1:]
 	}
 	log.Printf("backup written to %s", path)
+	return nil
+}
+
+// purge deletes one person's answers from the live database and from every
+// local copy, so a deletion request does not survive in the nightly backups.
+func purge(ctx context.Context, store *incidents.SQLiteStore, email, dir string) error {
+	n, err := store.Delete(ctx, nil, email)
+	if err != nil {
+		return err
+	}
+	log.Printf("database: %d answers deleted", n)
+	if dir == "" {
+		return nil
+	}
+	copies, err := filepath.Glob(filepath.Join(dir, "responses-*.db"))
+	if err != nil {
+		return fmt.Errorf("list backups: %w", err)
+	}
+	for _, path := range copies {
+		if err := purgeCopy(ctx, path, email); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func purgeCopy(ctx context.Context, path, email string) error {
+	copyStore, err := incidents.OpenSQLite(ctx, path)
+	if err != nil {
+		return err
+	}
+	defer copyStore.Close()
+	n, err := copyStore.Delete(ctx, nil, email)
+	if err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	if n > 0 {
+		log.Printf("%s: %d answers deleted", filepath.Base(path), n)
+	}
 	return nil
 }
