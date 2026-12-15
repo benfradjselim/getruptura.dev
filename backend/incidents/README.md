@@ -41,5 +41,5 @@ Export: `curl -H "Authorization: Bearer $EXPORT_TOKEN" https://survey-api.getrup
 
 ## Backups and deletion requests
 
-- Nightly copy on the server (`/var/backups/ruptura-survey`, 30 kept) and a weekly encrypted copy (AES-256, key only on the server and with the owner) in Oracle Object Storage, Paris region, kept 8 weeks by the bucket's lifecycle rule.
-- Deletion request: `survey-api -purge-email ADDR -backup /var/backups/ruptura-survey` (as the service user, with its environment) deletes the person's answers from the database and from every nightly copy at once. Weekly offsite copies are not rewritten: they expire within 8 weeks, are never read except to restore, and any restore re-applies pending deletion requests before use. Tell the person so in the reply.
+- Nightly copy on the server (`/var/backups/ruptura-survey`, 30 kept) and a weekly encrypted copy (AES-256, key only on the server and with the owner) in Oracle Object Storage, Paris region, sent through a write-only link without listing and deleted after 56 days by the bucket's lifecycle rule (8 copies).
+- Deletion request: `survey-api -purge-email ADDR -backup /var/backups/ruptura-survey` (as the service user, with its environment) deletes the person's answers from the database and from every nightly copy at once. Weekly offsite copies are not rewritten (the link is write-only): they are deleted automatically within 8 weeks, are never read except to restore, and any restore re-applies pending deletion requests before use. Tell the person so in the reply.

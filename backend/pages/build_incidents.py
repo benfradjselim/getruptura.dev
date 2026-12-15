@@ -56,7 +56,7 @@ T = {
         },
         "submit": "Envoyer mes réponses",
         "privacy": "Vos réponses sont anonymes et stockées en France. Nous ne conservons aucune adresse IP et ce formulaire ne dépose aucun cookie. "
-                   "Votre e-mail est facultatif et ne sert qu'à ce que vous avez coché. Pour faire supprimer vos réponses, il suffit d'écrire à "
+                   "Votre e-mail est facultatif et ne sert qu'à ce que vous avez coché. Les sauvegardes chiffrées sont effacées automatiquement sous 8 semaines. Pour faire supprimer vos réponses, il suffit d'écrire à "
                    '<a href="mailto:contact@getruptura.dev">contact@getruptura.dev</a>.',
         "thanks_title": "Merci", "thanks_line": "Merci, votre réponse est bien arrivée.",
         "thanks_link": "Découvrir Ruptura, qui prévient les pannes Kubernetes et OpenShift avant qu'elles arrivent",
@@ -102,7 +102,7 @@ T = {
         },
         "submit": "Send my answers",
         "privacy": "Your answers are anonymous and stored in France. We keep no IP address and this form sets no cookie. "
-                   "Your email is optional and used only for what you ticked. To have your answers deleted, just write to "
+                   "Your email is optional and used only for what you ticked. Encrypted backups are deleted automatically within 8 weeks. To have your answers deleted, just write to "
                    '<a href="mailto:contact@getruptura.dev">contact@getruptura.dev</a>.',
         "thanks_title": "Thank you", "thanks_line": "Thank you, your answer is in.",
         "thanks_link": "See what Ruptura does: it warns you before Kubernetes and OpenShift failures happen",
