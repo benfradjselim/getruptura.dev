@@ -460,6 +460,7 @@ pre { max-width: 100%; overflow-x: auto; }
 <pre class="code">helm install ruptura \
   oci://ghcr.io/benfradjselim/charts/ruptura \
   -n ruptura-system --create-namespace \
+  --set apiKey=$(openssl rand -hex 32) \
   --set thanos.url=&lt;your-prometheus&gt;</pre></div>
           <div><h3>On your laptop</h3>
 <pre class="code">git clone https://github.com/benfradjselim/ruptura
@@ -468,8 +469,7 @@ cd ruptura && docker compose up --build</pre>
         </div>
       </div>
 <pre class="code"><span class="c"># the operator</span>
-oc apply -f https://raw.githubusercontent.com/benfradjselim/\
-  ruptura/main/install/operator.yaml
+oc apply -f https://raw.githubusercontent.com/benfradjselim/ruptura/main/install/operator.yaml
 
 <span class="c"># one instance</span>
 <span class="k">apiVersion:</span> ruptura.io/v1alpha1
