@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/live/*", "/media/*", "/video/*", "/demo.mp4", "/demo.webm", "/live-demo.mp4", "/summit/live-demo-vertical.mp4"], "exclude": [] }

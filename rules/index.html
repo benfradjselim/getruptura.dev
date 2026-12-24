@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predictive Prometheus alert rules for Kubernetes and OpenShift | Ruptura</title><meta name="description" content="Nine free Prometheus alert rules that fire before a Kubernetes failure: memory limits, full volumes and disks, inodes, node memory, conntrack, quotas, HPA ceiling and etcd quota."><link rel="canonical" href="https://getruptura.dev/rules/">
 <meta property="og:title" content="Predictive Prometheus alert rules for Kubernetes and OpenShift | Ruptura"><meta property="og:description" content="Nine free Prometheus alert rules that fire before a Kubernetes failure: memory limits, full volumes and disks, inodes, node memory, conntrack, quotas, HPA ceiling and etcd quota."><meta property="og:url" content="https://getruptura.dev/rules/"><meta property="og:image" content="https://getruptura.dev/og.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/fonts.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Predictive Prometheus alert rules for Kubernetes and OpenShift", "description": "Nine free Prometheus alert rules that fire before a Kubernetes failure: memory limits, full volumes and disks, inodes, node memory, conntrack, quotas, HPA ceiling and etcd quota.", "url": "https://getruptura.dev/rules/", "author": {"@type": "Person", "name": "Selim Benfradj"}}</script>
 <style>
 :root{--bg:#f4f5f2;--fg:#18222b;--muted:#4a5763;--line:#d6dad6;--acc:#8a6400;--soft:#ffffff}
@@ -35,7 +35,7 @@ kubectl apply -n monitoring -f predictive-prometheusrule.yaml</code></pre>
 <p>On OpenShift, the rules that read node, kubelet, kube-state-metrics or etcd metrics need the platform Prometheus to evaluate them, not user workload monitoring. Check where your cluster evaluates platform rules before applying them.</p>
 <h2>Know the limits</h2>
 <p>A straight line is a rough forecast. These rules can miss a leak that accelerates, and fire on a burst that would have flattened out. Tune the windows to your workloads. Thresholds such as 15% or 20% free match common community practice, including the kubernetes-mixin volume rule.</p>
-<p>Ruptura goes further: it names the failure, gives the time left with a window, shows the evidence and the services that go down with it, and compares each pod with its own history and its siblings. <a href="/#live">See an OOM crash predicted 21 minutes early</a>.</p>
+<p>Ruptura goes further: it names the failure, gives the time left with a window, shows the evidence and the services that go down with it, and compares each pod with its own history and its siblings. <a href="/#night">See an OOM crash predicted 21 minutes early</a>.</p>
 <h2>The rules</h2>
 <pre><code># Predictive alert rules for Kubernetes and OpenShift
 # From the open failure catalog: https://getruptura.dev/failures/
@@ -144,5 +144,5 @@ groups:
 </code></pre>
 <div class="cta"><b>Found a better rule?</b><br>Open an issue or a pull request on <a href="https://github.com/benfradjselim/ruptura">GitHub</a>. · <a data-goatcounter-click="rules-cta" href="/">getruptura.dev</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a></footer>
-<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

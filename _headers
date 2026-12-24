@@ -1,0 +1,44 @@
+# Response headers on Cloudflare Pages. GitHub Pages ignores this file.
+# A header set by two matching rules is joined with a comma: keep each path in one cache rule only.
+# connect-src and form-action list survey-api for the incident survey; frame-src is for the talk video.
+# youtube-nocookie needs a referrer, so Referrer-Policy must not be no-referrer.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' data: https://getruptura.goatcounter.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://getruptura.goatcounter.com https://survey-api.getruptura.dev; frame-src https://www.youtube-nocookie.com; form-action 'self' https://survey-api.getruptura.dev; base-uri 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Versioned names (-v1, content hash): a new file gets a new name.
+/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Older videos keep their published names: one week.
+/video/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/demo.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/demo.webm
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/live-demo.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/summit/live-demo-vertical.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+# Preview and production pages.dev addresses stay out of search engines.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

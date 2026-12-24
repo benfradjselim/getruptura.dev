@@ -36,14 +36,12 @@ STATUS_TEXT = {
     "planned": "Ruptura does not run this failure yet. It is on the roadmap.",
     "not-covered": "Ruptura does not handle this failure yet.",
 }
-GOAT = '<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+GOAT = '<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
 NAV = ('<nav><div class="w"><a class="brand" href="/"><svg class="mark" viewBox="0 0 38 16" aria-hidden="true"><path d="M1 5 H17"/>'
        '<path class="crack" d="M17 5 L21 11"/><path d="M21 11 H37"/></svg>Ruptura</a><div class="r"><a href="/failures/">Failures</a>'
        '<a href="/blog/">Blog</a><a href="https://docs.getruptura.dev/">Docs</a>'
        f'<a data-goatcounter-click="blog-github" href="{REPO}">GitHub</a></div></div></nav>')
-FONTS = ('<link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com">'
-         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?'
-         'family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">')
+FONTS = '<link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/fonts.css">'
 e = html.escape
 
 

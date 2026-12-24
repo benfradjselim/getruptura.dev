@@ -1,0 +1,116 @@
+:root{color-scheme:dark;--ink:#0c1217;--ink2:#18222b;--line:#2b3943;--paper:#f4f5f2;--dim:#a3b1bb;--yel:#f0b400;--red:#ff6a4d;--mono:"Sometype Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.55 "Schibsted Grotesk","Schibsted Fallback",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(34px,4.7vw,60px)}h2{font-size:clamp(30px,3.7vw,48px)}h3{font-size:21px;line-height:1.25}
+a{color:inherit;text-underline-offset:4px}.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}.band{padding-block:clamp(56px,8vw,112px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;text-decoration:none;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+.btn.y{background:var(--yel);border-color:var(--yel);color:var(--ink)}.btn:hover{outline:2px solid currentColor;outline-offset:2px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}.light :focus-visible{outline-color:var(--ink2)}
+.light{background:var(--paper);color:var(--ink2);color-scheme:light}.light .dim{color:#4a5763}.dim{color:var(--dim)}.lead{font-size:19px;max-width:62ch}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:sticky;top:0;z-index:9;background:var(--ink);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:24px}nav a{text-decoration:none;color:var(--dim);font-size:16px;padding:10px 0}nav a:hover{color:var(--paper)}
+header .btn{min-height:44px;padding:0 18px}@media(max-width:1060px){nav{display:none}}
+.menu-btn{display:none;min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);color:var(--paper);font:700 16px "Schibsted Grotesk","Schibsted Fallback",sans-serif;cursor:pointer}
+@media(max-width:1060px){header .w{gap:12px}.menu-btn{display:block}header.open nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:64px;max-height:calc(100svh - 64px);overflow:auto;padding:8px max(16px,4vw) 16px;background:var(--ink);border-bottom:1px solid var(--line)}header.open nav a{padding:12px 0;font-size:18px;color:var(--paper)}}
+
+header{background:linear-gradient(#0c1217ee,#0c1217cc);border-bottom-color:#2b394388}
+.bg{position:relative;min-height:min(92svh,900px);margin-top:-65px;padding-top:65px;display:flex;align-items:flex-end;overflow:hidden;background:#070b0f}
+.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070b0fe0 0,#070b0f99 42%,#070b0f00 72%),linear-gradient(0deg,#0c1217 0,#0c121700 34%)}
+.bg .w{margin-bottom:0;position:relative;z-index:1;width:100%;padding-bottom:clamp(24px,4vw,48px)}.bg h1{max-width:13.5em}.bg .lead{margin-top:18px;max-width:none;color:#dbe3e8}
+.beat{display:flex;gap:0;margin-top:clamp(28px,4vw,52px);align-items:stretch}.beat button{flex:1;text-align:left;background:none;border:0;border-top:3px solid #ffffff44;color:#c4d0d8;padding:12px 14px 6px 0;font:700 17px/1.3 "Schibsted Grotesk","Schibsted Fallback",sans-serif;cursor:pointer;position:relative;min-height:52px}.beat button[aria-current=true]{color:var(--yel)}.beat i{position:absolute;left:0;top:-3px;height:3px;width:0;background:var(--yel)}.beat #vp{flex:none;width:80px;text-align:center;border:1px solid #ffffff55;padding:0;color:var(--paper);font-weight:500;font-size:15px;align-self:center}
+@media(max-width:700px){.bg{min-height:86svh}.bg::after{background:linear-gradient(0deg,#0c1217 0,#0c1217e6 45%,#0c1217a6 72%,#0c121700 100%)}.beat{flex-wrap:wrap}.beat button{flex:1 1 40%;font-size:15px}.beat #vp{flex:none;margin-top:8px}}
+
+.fc{padding-bottom:clamp(36px,5vw,64px)}.fh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 48px;margin-bottom:26px}.fh p{max-width:44ch}
+.two{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}.two figure{margin:0;border:1px solid var(--line);background:#0f171d}.two figcaption{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;font-weight:700;font-size:18px}.two figcaption span:last-child{color:var(--yel)}.two canvas{position:static;height:400px;cursor:default;display:block}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;margin-top:16px}.st button{background:none;border:0;border-top:3px solid var(--line);color:var(--dim);text-align:left;font:500 17px/1.35 "Schibsted Grotesk","Schibsted Fallback",sans-serif;padding:14px 0;cursor:pointer;min-height:48px}.st button[aria-current=true]{border-color:var(--yel);color:var(--paper);font-weight:700}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.two canvas{height:300px}.two figure+figure canvas{height:180px}.st{grid-template-columns:1fr 1fr}}
+
+.hero{padding-block:clamp(36px,5vw,64px)}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.demo{margin-top:clamp(24px,3vw,40px);border:1px solid var(--line);background:#0f171d;display:grid;grid-template-columns:minmax(0,1fr) 392px}
+.stage{position:relative;min-height:540px;border-right:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.hud{position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none}
+.hud p{font-size:16px;max-width:34ch}.hud b{display:block;font:600 24px/1.2 var(--mono)}.hud button{pointer-events:auto;min-height:44px;padding:0 14px;background:#0f171d;color:var(--paper);border:1px solid var(--line);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.side{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.side select{width:100%;height:46px;background:var(--ink2);color:var(--paper);border:1px solid var(--line);font:700 18px "Schibsted Grotesk","Schibsted Fallback",sans-serif;padding:0 10px}
+.say{font-size:20px;line-height:1.3;font-weight:700;min-height:78px}.say.r{color:var(--yel)}.say.d{color:var(--red)}
+#chart{display:block;width:100%;height:176px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts button{min-height:46px;padding:4px 8px;border:1px solid #4a5b67;background:var(--ink2);color:var(--paper);font:600 15px/1.2 "Schibsted Grotesk","Schibsted Fallback",sans-serif;cursor:pointer}.acts button:hover{border-color:var(--yel)}.acts .hot{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.feed{grid-column:1/-1;border-top:1px solid var(--line);height:136px;overflow:auto;padding:12px 18px;font:400 15px/1.7 var(--mono)}.feed li{display:grid;grid-template-columns:64px minmax(0,1fr)}.feed .risk{color:var(--yel)}.feed .kill,.feed .down{color:var(--red)}.feed .ok{color:var(--dim)}
+.next{display:flex;flex-wrap:wrap;gap:2px 22px;font-weight:700;font-size:16px}.next a{padding:8px 0;color:var(--yel)}
+.note{font-size:15px;margin-top:12px;max-width:none}
+@media(max-width:1000px){.demo{grid-template-columns:minmax(0,1fr)}.stage{border-right:0;border-bottom:1px solid var(--line);min-height:0;height:min(74vw,520px)}.top{grid-template-columns:minmax(0,1fr)}.say{min-height:52px}}
+@media(max-width:600px){.stage{height:330px}.cta .btn{padding:0 14px}.hud{left:12px;right:12px;top:10px}.hud p{font-size:14px;line-height:1.35}.hud b{font-size:20px}.side{padding:14px}.feed{padding:10px 14px;font-size:14px}}
+
+.cg{background:var(--ink2)}.cg svg{display:block;width:100%;height:560px;background:#0f171d;border:1px solid var(--line)}
+.sw{display:inline-flex;border:1px solid #6b7d89}.sw button{min-height:48px;padding:0 20px;background:none;border:0;color:var(--paper);font:700 16px "Schibsted Grotesk","Schibsted Fallback",sans-serif;cursor:pointer}.sw [aria-pressed=true]{background:var(--yel);color:var(--ink)}
+.cgb{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding-top:20px}.cgb b{font:600 46px/1 var(--mono);color:var(--yel)}.cgb p{font-size:20px;font-weight:700}.key{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px;margin-left:auto}.key i{display:inline-block;width:28px;border-top:3px solid #8fa7b6;vertical-align:middle;margin-right:8px}.key .t{border-color:#6fd0e8;border-top-style:dashed}.key .e{border-color:var(--red)}
+.cg g.n{cursor:pointer}.cg .fl{stroke-dasharray:3 9;animation:fl linear infinite}@keyframes fl{to{stroke-dashoffset:-120}}.cg .pu{animation:pu 1.8s linear infinite}@keyframes pu{50%{stroke-width:16px;stroke-opacity:.15}}
+@media(max-width:700px){.cg svg{height:620px}.key{margin-left:0}}
+
+.out{padding-bottom:0}.hub{position:relative}.src{display:flex;justify-content:center}.src div{background:var(--yel);color:var(--ink);padding:14px 24px;font-weight:800;font-size:20px;text-align:center}.src small{display:block;font:500 15px/1.4 var(--mono)}
+#wires{display:block;width:100%;height:92px}#wires path{fill:none;stroke:#46606f;stroke-width:2}#wires .on{stroke:var(--yel);stroke-width:3;stroke-dasharray:6 8;animation:fl 2s linear infinite}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.tabs button{min-height:76px;border:1px solid var(--line);background:#0f171d;color:var(--paper);font:700 17px/1.2 "Schibsted Grotesk","Schibsted Fallback",sans-serif;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}.tabs [aria-selected=true]{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.scr{height:620px;margin-top:8px;border:1px solid var(--line);border-bottom:0;background:#0f171d;overflow:hidden}.scr>div{height:100%;overflow:auto}.scr img{display:block;width:100%;height:auto}.scr .in{max-width:860px;margin:auto;padding:clamp(20px,4vw,48px) 18px}
+.scr pre{padding:0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}.scr .k{color:var(--yel)}.scr .p{color:#6fd0e8}
+.al{border:1px solid var(--line);background:var(--ink2);padding:22px}.al h3{font:600 24px/1.2 var(--mono);color:var(--yel);margin-bottom:14px;overflow-wrap:anywhere}.al ul{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.al li{font:400 15px var(--mono);background:#0f171d;padding:7px 11px;overflow-wrap:anywhere}.al p+p{margin-top:8px}
+.ch{display:grid;gap:14px}.ch p{padding:16px 20px;max-width:88%;font-size:18px}.ch .u{justify-self:end;background:var(--paper);color:var(--ink2)}.ch .c{font:400 16px/1.5 var(--mono);border:1px solid #6fd0e8;color:#6fd0e8}.ch .a{background:var(--ink2)}.in>*{animation:up .5s both}.ch p{animation:up .5s both}.ch p:nth-child(2){animation-delay:.6s}.ch p:nth-child(3){animation-delay:1.3s}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs button{grid-column:span 2;font-size:15px;min-height:70px}.tabs button:nth-child(n+4){grid-column:span 3}#wires{height:44px}.scr{height:460px}.scr img.big{width:760px;max-width:none}}
+
+.live{background:var(--ink2)}.lh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 48px;align-items:end;margin-bottom:28px}
+.rows>li{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.5fr);gap:6px 28px;padding:20px 0;border-top:1px solid #3a4a56}.rows b{font:600 25px/1.15 var(--mono)}.rows .predicted b{color:var(--yel)}.rows .detected b{color:var(--red)}
+@media(max-width:760px){.rows>li{grid-template-columns:minmax(0,1fr)}}
+
+.rep{background:var(--yel);color:var(--ink2);color-scheme:light}.rep .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px 64px;align-items:start}
+.rep .l{position:sticky;top:100px}.rep .l p{margin-top:18px;font-size:19px}.rep .l ul{margin-top:22px;border-top:2px solid var(--ink2)}.rep .l li{padding:11px 0;border-bottom:1px solid #18222b55;font-weight:500}
+.paper{background:var(--paper);padding:clamp(20px,3vw,40px);min-height:660px}.paper h3{font-size:24px}.paper h4{margin:26px 0 8px;padding-top:12px;border-top:1px solid #c5cac8;font-size:17px}.paper .big{font-size:26px;line-height:1.2;font-weight:800;margin-top:18px}.paper p,.paper li{font-size:16px}.paper li{padding:4px 0}
+.sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.sc b{display:block;font:600 32px/1.1 var(--mono)}
+@media(max-width:900px){.rep .w{grid-template-columns:minmax(0,1fr)}.rep .l{position:static}}@media(max-width:480px){.sc{grid-template-columns:1fr 1fr}}
+
+.ph{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:44px 64px}.cmp h3{margin-bottom:12px}
+.bar{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;margin-top:8px;font-size:16px}.bar div{height:40px;background:#dfe3e0;display:flex;align-items:center}.bar i{height:100%;background:#8a98a2;display:block;flex:none}.bar .r i{background:var(--yel)}.bar b{padding-left:10px;font:600 17px var(--mono);white-space:nowrap}
+.lost{margin-top:56px;background:var(--ink2);color:var(--paper);padding:clamp(24px,3.4vw,44px);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:24px 44px}.lost b{display:block;font:600 34px/1.1 var(--mono);color:var(--red);margin-bottom:8px}
+@media(max-width:860px){.ph,.cmp,.lost{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:104px minmax(0,1fr)}}@media(max-width:380px){.bar{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+.night .w{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px 56px;align-items:center}video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.tl{margin-top:24px}.tl li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.tl time{font:600 17px/1.5 var(--mono)}.tl .y{color:var(--yel)}
+@media(max-width:900px){.night .w{grid-template-columns:minmax(0,1fr)}}
+
+.sec .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px;border:1px solid #c5cac8}.sec .g>div{padding:28px}.sec .g>div:nth-child(2){background:var(--ink2);color:var(--paper)}.sec .g li{padding:9px 0;border-top:1px solid #8a98a255}.sec .g h3{margin-bottom:14px}
+.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;margin-top:44px}.q p{margin-top:6px}
+@media(max-width:860px){.sec .g{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:1fr 1fr}}@media(max-width:520px){.q{grid-template-columns:minmax(0,1fr)}}
+
+.of{display:grid;grid-template-columns:1fr 1.15fr 1fr;margin-top:44px;align-items:stretch}.of>div{padding:32px 28px;border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}.of>div:nth-child(2){background:var(--yel);color:var(--ink);border-color:var(--yel)}.of h3{font-size:27px}.of .pr{font:600 20px var(--mono)}.of li{padding:9px 0;border-top:1px solid #7f8d9766}.of>div:nth-child(2) li{border-color:#0c121744}.of .btn{margin-top:auto}
+@media(max-width:900px){.of{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+.pa{background:var(--yel);color:var(--ink2)}.pa .w{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px}.pa li{padding:16px 0;border-top:1px solid #18222b66}.pa li:last-child{border-bottom:1px solid #18222b66}@media(max-width:800px){.pa .w{grid-template-columns:minmax(0,1fr)}}
+
+.ins{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 64px}.code{border:1px solid var(--line);background:#0f171d;margin-bottom:16px}.code div{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 18px;border-bottom:1px solid var(--line);font-weight:700}.code button{min-height:44px;padding:0 16px;background:none;border:0;color:var(--yel);font:700 15px "Schibsted Grotesk","Schibsted Fallback",sans-serif;cursor:pointer}pre{margin:0;padding:16px 18px;overflow-x:auto;font:400 15px/1.65 var(--mono)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{padding:18px 0;font-weight:700;font-size:19px;cursor:pointer}details p{padding:0 0 20px;color:var(--dim);max-width:72ch}
+@media(max-width:860px){.ins{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--dim)}footer .w{display:flex;flex-wrap:wrap;gap:12px 28px}footer a{padding:10px 0}
+
+/* one-off spacing, kept out of the HTML so the CSP can forbid inline styles */
+.mt0{margin-top:0!important}
+.fs15{font-size:15px!important}
+.full{grid-column:1/-1!important}
+.fw4{font-weight:400!important}
+.mt14{margin-top:14px!important}
+.mt26{margin-top:26px!important}
+.copy{min-height:44px!important;margin-left:10px!important}
+.mpa{margin:18px 0 26px!important}
+.mt18{margin-top:18px!important}
+.mt20{margin-top:20px!important}
+.mt72{margin-top:72px!important}
+.mb28{margin-bottom:28px!important}
+.fname{margin-right:auto!important;padding:10px 0!important}
+.p0{padding:0!important}
