@@ -112,6 +112,11 @@ const bar = (n, v, t, r) => `<div class="bar"><span>${n}</span><div class="${r ?
 $('cmp').innerHTML = CMP.map(c => `<div><h3>${c[0]}</h3>${bar('Ruptura', c[1], c[2], 1)}${bar('Prometheus', c[3], c[4])}</div>`).join('');
 $('cmp').querySelectorAll('[data-w]').forEach(i => { i.style.width = i.dataset.w + '%' });
 
+// ---- cluster tabs of the install example: the copy button follows the visible one
+const tabs = [...document.querySelectorAll('[data-tab]')];
+const pickTab = t => { tabs.forEach(o => { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; $(o.dataset.tab).hidden = !on }); $('copy-watch').dataset.p = t.dataset.tab };
+tabs.forEach((t, i) => { t.onclick = () => pickTab(t); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; pickTab(n); n.focus() } });
+
 // ---- copy buttons
 document.querySelectorAll('[data-p],[data-c]').forEach(b => b.onclick = async () => { const o = b.textContent; try { await navigator.clipboard.writeText(b.dataset.c || $(b.dataset.p).textContent); b.textContent = 'Copied' } catch { b.textContent = 'Select and copy' } setTimeout(() => b.textContent = o, 1600) });
 

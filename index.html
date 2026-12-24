@@ -93,17 +93,43 @@
 
 <section class="band" id="install"><div class="w ins"><div><h2>Install it now.</h2><p class="lead dim mt18">One operator, then one resource that says what to watch.</p><p class="mt20"><a data-goatcounter-click="operatorhub" href="https://operatorhub.io/operator/ruptura-operator">OperatorHub</a><br><a data-goatcounter-click="docs-install" href="https://docs.getruptura.dev/install/">Helm and other methods</a><br><a data-goatcounter-click="docs-airgap" href="https://docs.getruptura.dev/install-disconnected/">Air-gapped clusters</a></p></div>
 <div><div class="code"><div>Operator<button type="button" data-p="cmd1">Copy</button></div><pre id="cmd1">kubectl apply -f https://raw.githubusercontent.com/benfradjselim/ruptura/main/install/operator.yaml</pre></div>
-<div class="code"><div>What to watch<button type="button" data-p="cmd2">Copy</button></div><pre id="cmd2">apiVersion: ruptura.io/v1alpha1
+<div class="code"><div>What to watch<span class="ctabs" role="tablist" aria-label="Cluster"><button type="button" role="tab" id="tab-k8s" aria-selected="true" aria-controls="cmd2" data-tab="cmd2">Kubernetes</button><button type="button" role="tab" id="tab-ocp" aria-selected="false" aria-controls="cmd3" data-tab="cmd3" tabindex="-1">OpenShift</button></span><button type="button" data-p="cmd2" id="copy-watch">Copy</button></div><pre id="cmd2" role="tabpanel" aria-labelledby="tab-k8s">apiVersion: v1
+kind: Namespace
+metadata:
+  name: ruptura
+---
+apiVersion: ruptura.io/v1alpha1
 kind: RupturaInstance
 metadata:
   name: ruptura
-  namespace: ruptura-system
+  namespace: ruptura
 spec:
+  input:
+    prometheus:
+      url: http://prometheus-server.monitoring.svc  # your Prometheus
   level:
     scope: cluster
   output:
     ui:
-      enabled: true</pre></div></div></div>
+      enabled: true</pre><pre id="cmd3" role="tabpanel" aria-labelledby="tab-ocp" hidden>apiVersion: v1
+kind: Namespace
+metadata:
+  name: ruptura
+---
+apiVersion: ruptura.io/v1alpha1
+kind: RupturaInstance
+metadata:
+  name: ruptura
+  namespace: ruptura
+spec:
+  input:
+    prometheus:
+      url: https://thanos-querier.openshift-monitoring.svc:9091  # the default on OpenShift
+  level:
+    scope: cluster
+  output:
+    ui:
+      enabled: true</pre></div><p class="note dim">On OpenShift the operator finds the cluster Thanos querier and gives the engine its token: the address can be left out. On Kubernetes, without it, Ruptura only reports crash loops.</p></div></div>
 <div class="w mt72"><h2 class="mb28">Common questions</h2>
 <details open><summary>How is this different from a Prometheus alert?</summary><p>An alert rule tells you a threshold was crossed. Ruptura gives a time window for the failure, names the services that call the one at risk, and says what to do first. It also follows failures that return on a rhythm, which a trend rule cannot see.</p></details>
 <details><summary>Can every failure be predicted?</summary><p>No. A missing image or a crash on startup gives no warning. Ruptura names those as soon as they start: 18 to 35 seconds in our lab, against 16 to 18 minutes for a set of OpenShift's own rules and two community rules.</p></details>

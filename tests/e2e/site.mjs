@@ -80,7 +80,15 @@ await check('install: each copy button copies its own command', async () => {
   const { page, close } = await open('/');
   await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copied.push(t) } }, configurable: true }) });
   await page.click('[data-p=cmd1]'); await page.click('[data-p=cmd2]'); await page.click('[data-c]');
-  const [one, two, three] = await page.evaluate(() => window.__copied); assert.match(one, /^kubectl apply -f https:\/\/raw/); assert.match(two, /^apiVersion: ruptura\.io/); assert.equal(three, 'contact@getruptura.dev'); await close();
+  const [one, two, three] = await page.evaluate(() => window.__copied); assert.match(one, /^kubectl apply -f https:\/\/raw/); assert.match(two, /^apiVersion: v1\n[\s\S]*url: http:\/\/prometheus-server/); assert.equal(three, 'contact@getruptura.dev'); await close();
+});
+
+await check('install: the OpenShift tab shows and copies its own example', async () => {
+  const { page, close } = await open('/');
+  await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copied.push(t) } }, configurable: true }) });
+  await page.click('#tab-ocp'); assert.equal(await page.isVisible('#cmd2'), false); assert.equal(await page.isVisible('#cmd3'), true);
+  await page.click('#copy-watch'); await page.focus('#tab-ocp'); await page.keyboard.press('ArrowLeft'); assert.equal(await page.isVisible('#cmd2'), true);
+  const [copied] = await page.evaluate(() => window.__copied); assert.match(copied, /url: https:\/\/thanos-querier\.openshift-monitoring\.svc:9091/); assert.match(copied, /namespace: ruptura\n/); await close();
 });
 
 await check('keyboard only: every control reached in order, focus visible, no trap', async () => {
