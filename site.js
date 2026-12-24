@@ -106,12 +106,6 @@ const io = new IntersectionObserver(e => { seen = e[0].isIntersecting }); io.obs
 const ro = new ResizeObserver(() => { size(); draw(0); panel() }); ro.observe(cv);
 let last = 0; (function loop(n) { if (!document.hidden) { if (playing && n - last > 250) { last = n; tick() } if (seen) draw(playing ? n : 0) } requestAnimationFrame(loop) })(0);
 
-// ---- benchmark bars
-const CMP = [['Memory leaks warned before the kill', 65 / 73, '65 of 73', 38 / 73, '38 of 73'], ['Median warning time', 1, '15.4 min', 7 / 15.4, '7.0 min'], ['Spike every 45 minutes, warned', 1, '14 of 14', 0, '0 of 14'], ['False alarms in 12 hours', 0, '0', 0, '0, or 67 if tuned fast']];
-const bar = (n, v, t, r) => `<div class="bar"><span>${n}</span><div class="${r ? 'r' : ''}"><i data-w="${v * 54}"></i><b>${t}</b></div></div>`;
-$('cmp').innerHTML = CMP.map(c => `<div><h3>${c[0]}</h3>${bar('Ruptura', c[1], c[2], 1)}${bar('Prometheus', c[3], c[4])}</div>`).join('');
-$('cmp').querySelectorAll('[data-w]').forEach(i => { i.style.width = i.dataset.w + '%' });
-
 // ---- cluster tabs of the install example: the copy button follows the visible one
 const tabs = [...document.querySelectorAll('[data-tab]')];
 const pickTab = t => { tabs.forEach(o => { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; $(o.dataset.tab).hidden = !on }); $('copy-watch').dataset.p = t.dataset.tab };
