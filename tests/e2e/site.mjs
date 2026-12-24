@@ -89,6 +89,35 @@ await check('deferred scripts: demo, forecast, graph, tabs and film answer a cli
   assert.deepEqual(errors, []); await context.close();
 });
 
+await check('phone hero: film on top, Break a cluster now without scrolling, chapters on one line', async () => {
+  const out = [];
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+    const { page, close } = await open('/', { viewport });
+    const g = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const bars = [...document.querySelectorAll('#beat button')].map(b => Math.round(b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2));
+      return { film: r('#bgv'), h1: r('.bg h1'), cta: r('.cta .btn.y'), vh: innerHeight, bars, after: getComputedStyle(document.querySelector('.bg'), '::after').display } });
+    assert.ok(g.film.bottom <= g.h1.top + 1, `film ${g.film.bottom} over the title ${g.h1.top}`); assert.equal(g.after, 'none', 'a veil is still drawn');
+    assert.ok(Math.abs(g.film.height - g.vh * .38) < 4, `film ${g.film.height} px for ${g.vh}`);
+    assert.ok(g.cta.bottom <= g.vh, `Break a cluster now ends at ${Math.round(g.cta.bottom)} for ${g.vh}`);
+    assert.ok(Math.max(...g.bars) - Math.min(...g.bars) <= 8, `chapters on several lines: ${g.bars}`);
+    out.push(`${viewport.width}x${viewport.height}: button ends at ${Math.round(g.cta.bottom)}`); await close();
+  }
+  return out.join(', ');
+});
+
+await check('phone: every screenshot of the outputs fits its frame', async () => {
+  const out = [];
+  for (const width of [360, 390]) {
+    const { page, close } = await open('/', { viewport: { width, height: 844 } });
+    for (const tab of ['#t0', '#t1']) {
+      await page.click(tab); await page.locator('#scr img').first().waitFor();
+      const w = await page.evaluate(() => ({ frame: document.getElementById('scr').clientWidth, imgs: [...document.querySelectorAll('#scr img')].filter(i => i.checkVisibility()).map(i => Math.round(i.getBoundingClientRect().width)) }));
+      assert.ok(w.imgs.length && w.imgs.every(x => x <= w.frame), `${tab} at ${width}: images ${w.imgs} in a frame of ${w.frame}`); out.push(`${width} ${tab} ${w.imgs.join('+')}/${w.frame}`);
+    }
+    await close();
+  }
+  return out.join(', ');
+});
+
 await check('install: each copy button copies its own command', async () => {
   const { page, close } = await open('/');
   await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copied.push(t) } }, configurable: true }) });
