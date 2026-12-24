@@ -14,7 +14,11 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x *
   // Some hosts cannot jump inside a video: then load it whole once, and jump in that copy.
   let copy; const seek = async s => { if (!copy && !(v.seekable.length && v.seekable.end(0) > s)) { try { copy = URL.createObjectURL(await (await fetch(film)).blob()); v.src = copy; await new Promise(k => v.addEventListener('loadedmetadata', k, { once: true })) } catch { return } } v.currentTime = s; go() };
   const lab = () => vp.textContent = v.paused ? 'Play' : 'Pause'; v.onplay = v.onpause = lab; const go = () => { v.src ||= film; v.play().catch(lab) };
-  vp.onclick = () => v.paused ? go() : v.pause(); lab(); if (!calm) go();
+  vp.onclick = () => v.paused ? go() : v.pause(); lab();
+  // Start alone only after the page has loaded, and not on a data saver or a slow link: the buttons still start it.
+  const net = navigator.connection, light = net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || ''));
+  const later = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => v.src || go(), { timeout: 2000 }), 0);
+  if (!calm && !light) document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
   const hv = new IntersectionObserver(e => { if (e[0].isIntersecting) { if (v.dataset.off) { delete v.dataset.off; go() } } else if (!v.paused) { v.dataset.off = 1; v.pause() } }); hv.observe(v);
   setInterval(() => { const t = v.currentTime, d = v.duration || 23; bs.forEach((e, i) => { const a = T[i], z = i < 3 ? T[i + 1] : d; e.setAttribute('aria-current', t >= a && t < z); e.firstChild.style.width = cl((t - a) / (z - a)) * 100 + '%' }) }, 100);
 }
@@ -49,7 +53,8 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x *
   }
   function draw() { pane(c1, A, 1); pane(c2, S, 0); const p = PH.findLastIndex(a => t >= a); bs.forEach((b, i) => b.setAttribute('aria-current', i === p)); $('fl').textContent = t < PH[2] + 1.2 ? '' : t < PH[3] + 2.6 ? 'Alert sent' : 'Forecast was right'; $('fr').textContent = t < PH[2] ? '' : 'Silent' }
   const ro = new ResizeObserver(draw); ro.observe(c1); ro.observe(c2);
-  (function loop(n) { const d = Math.min(.05, (n - was) / 1000); was = n; if (!hold && (seen.get(c1) || seen.get(c2)) && !document.hidden) { t = (t + d) % D; draw() } requestAnimationFrame(loop) })(0);
+  // Every other frame, as the demo canvas: the time step keeps the speed.
+  let skip = false; (function loop(n) { const d = Math.min(.05, (n - was) / 1000); was = n; if (!hold && (seen.get(c1) || seen.get(c2)) && !document.hidden) { t = (t + d) % D; if ((skip = !skip)) draw() } requestAnimationFrame(loop) })(0);
 }
 
 // ---- call graph
@@ -80,8 +85,8 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x *
 {
   const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const O = [
-    ['OpenShift console', I('<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M8 9v11"/>'), '<img class="big" src="/media/openshift-v1.jpg" width="1600" height="1031" alt="Ruptures page inside the OpenShift console: inventory predicted to fail in 16 minutes, two failures detected">'],
-    ['Ruptura console', I('<path d="M3 20h18M4 16l5-4 4 2 7-9"/>'), '<img class="big" src="/media/console-v1.png" width="900" height="554" alt="Ruptura console in demo mode: checkout predicted to fail in 10 minutes, with its memory chart and forecast">'],
+    ['OpenShift console', I('<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M8 9v11"/>'), '<img class="big" loading="lazy" decoding="async" src="/media/openshift-v1.jpg" width="1600" height="1031" alt="Ruptures page inside the OpenShift console: inventory predicted to fail in 16 minutes, two failures detected">'],
+    ['Ruptura console', I('<path d="M3 20h18M4 16l5-4 4 2 7-9"/>'), '<img class="big" loading="lazy" decoding="async" src="/media/console-v1.png" width="900" height="554" alt="Ruptura console in demo mode: checkout predicted to fail in 10 minutes, with its memory chart and forecast">'],
     ['Alertmanager', I('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'), `<div class="in"><div class="al"><h3>RupturaSaturation</h3><ul><li>severity=warning</li><li>kind=predicted</li><li>level=workload</li><li>namespace=demo-shop</li><li>target=demo-shop/Deployment/inventory</li></ul><p><b>Summary:</b> Find the leak first (heap profile, recent release); a higher limit only buys time</p><p class="dim">Example. It follows the routes, silences and receivers you already have.</p></div></div>`],
     ['REST API', I('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M13.5 4l-3 16"/>'), `<div class="in"><pre><span class="p">GET</span> /api/v2/failures
 

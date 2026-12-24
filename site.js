@@ -100,11 +100,13 @@ function auto() {
 let ticks = 0; function tick() { auto(); C.step(); panel(); feed(); sum(); if (ticks++ % 4 === 0) report() }
 document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { hands = true; const a = b.dataset.a; a === 'fix' ? C.fix(sel) : C.act(sel, a); if (!playing) toggle(); panel(); feed(); sum(); report() });
 const label = () => $('play').textContent = playing ? 'Pause' : 'Play'; function toggle() { playing = !playing; label() } $('play').onclick = toggle; label();
-for (let i = 0; i < 40; i++) C.step(); for (let i = 0; i < 34; i++) tick();
+// Warm-up: the same 34 ticks, rendered once. The report shows tick 33, as a tick renders it every fourth time.
+for (let i = 0; i < 40; i++) C.step(); for (; ticks < 34; ticks++) { auto(); C.step(); if (ticks % 4 === 0 && ticks > 31) report() } panel(); feed(); sum();
 size(); tick();
 const io = new IntersectionObserver(e => { seen = e[0].isIntersecting }); io.observe(cv);
 const ro = new ResizeObserver(() => { size(); draw(0); panel() }); ro.observe(cv);
-let last = 0; (function loop(n) { if (!document.hidden) { if (playing && n - last > 250) { last = n; tick() } if (seen) draw(playing ? n : 0) } requestAnimationFrame(loop) })(0);
+// The canvas draws every other frame: the animation follows the elapsed time, so its speed stays the same.
+let last = 0, skip = false; (function loop(n) { if (!document.hidden) { if (playing && n - last > 250) { last = n; tick() } if (seen && (skip = !skip)) draw(playing ? n : 0) } requestAnimationFrame(loop) })(0);
 
 // ---- cluster tabs of the install example: the copy button follows the visible one
 const tabs = [...document.querySelectorAll('[data-tab]')];

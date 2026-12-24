@@ -76,6 +76,19 @@ await check('demo: a leak is forecast, then repaired', async () => {
   const said = await page.textContent('#say'); await page.click('[data-a=fix]'); assert.match(await page.textContent('#feed li'), /cart: repaired/); await close(); return said;
 });
 
+await check('deferred scripts: demo, forecast, graph, tabs and film answer a click made at once', async () => {
+  const context = await browser.newContext({ viewport: DESKTOP }); const page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.selectOption('#pick', 'cart'); await page.click('[data-a=leak]');
+  await page.waitForFunction(() => /Ruptura is still measuring|Memory kill in/.test(document.getElementById('say').textContent), null, { timeout: 5000 });
+  await page.click('#st [data-i="2"]'); assert.equal(await page.getAttribute('#st [data-i="2"]', 'aria-current'), 'true');
+  await page.click('g[data-n=payments]'); assert.match(await page.textContent('#gt'), /if payments fails/);
+  await page.click('#t1'); assert.equal(await page.getAttribute('#t1', 'aria-selected'), 'true');
+  await page.click('#beat [data-i="2"]'); await page.waitForFunction(() => document.getElementById('bgv').currentSrc !== '', null, { timeout: 5000 });
+  assert.deepEqual(errors, []); await context.close();
+});
+
 await check('install: each copy button copies its own command', async () => {
   const { page, close } = await open('/');
   await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copied.push(t) } }, configurable: true }) });
