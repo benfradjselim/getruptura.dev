@@ -184,9 +184,9 @@ if (NAME === 'chromium') {
     const get = path => fetch(BASE + path, { redirect: 'manual' }), home = (await get('/')).headers, csp = home.get('content-security-policy');
     assert.match(csp, /media-src 'self' blob:/); assert.match(csp, /frame-ancestors 'none'/); assert.doesNotMatch(csp, /unsafe/);
     assert.match(home.get('strict-transport-security'), /max-age=31536000/); assert.equal(home.get('x-content-type-options'), 'nosniff');
-    for (const path of ['/media/hero-v1.mp4', '/fonts/schibsted-grotesk-latin-v1.woff2']) assert.equal((await get(path)).headers.get('cache-control'), 'public, max-age=31536000, immutable', path);
+    for (const path of ['/media/hero-v2.mp4', '/fonts/schibsted-grotesk-latin-v1.woff2']) assert.equal((await get(path)).headers.get('cache-control'), 'public, max-age=31536000, immutable', path);
     for (const path of ['/live-demo.mp4', '/video/ruptura-benchmark.mp4']) assert.equal((await get(path)).headers.get('cache-control'), 'public, max-age=604800', path);
-    const part = await fetch(BASE + '/media/hero-v1.mp4', { headers: { Range: 'bytes=0-1' } }); assert.equal(part.status, 206); assert.equal((await part.arrayBuffer()).byteLength, 2); assert.equal(part.headers.get('x-content-type-options'), 'nosniff');
+    const part = await fetch(BASE + '/media/hero-v2.mp4', { headers: { Range: 'bytes=0-1' } }); assert.equal(part.status, 206); assert.equal((await part.arrayBuffer()).byteLength, 2); assert.equal(part.headers.get('x-content-type-options'), 'nosniff');
     const missing = await get('/no-such-page'); assert.equal(missing.status, 404); assert.match(await missing.text(), /does not exist/);
     return csp;
   });
