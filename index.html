@@ -277,7 +277,7 @@ pre { max-width: 100%; overflow-x: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <p class="eyebrow"><b data-sync="version">8.9.0</b> · operator <span data-sync="operator">1.5.1</span> · Kubernetes and OpenShift · on OperatorHub</p>
+        <p class="eyebrow"><b data-sync="version">8.10.2</b> · operator <span data-sync="operator">1.6.2</span> · Kubernetes and OpenShift · on OperatorHub</p>
         <h1>Know which Kubernetes failure is coming, <em>and stay quiet when nothing is.</em></h1>
         <p class="lede">Ruptura reads the Prometheus and the events your cluster already has. When a failure can be seen coming, it tells you what breaks, when, and what to do before it happens. When it cannot, Ruptura names it as soon as it starts.</p>
         <div class="ctas">
@@ -387,7 +387,7 @@ pre { max-width: 100%; overflow-x: auto; }
       </div>
       <a class="more" data-goatcounter-click="failure-modes" href="https://docs.getruptura.dev/failures/">Every rule in the failure modes reference →</a>
       <a class="more" data-goatcounter-click="rules-pack" href="/rules/">Free: 9 predictive Prometheus alert rules to copy today →</a>
-      <a class="more" data-goatcounter-click="failure-catalog" href="/failures/">The open catalog: <span data-sync="catalog-total">68</span> Kubernetes and OpenShift failures, and which ones can be seen coming →</a>
+      <a class="more" data-goatcounter-click="failure-catalog" href="/failures/">The open catalog: <span data-sync="catalog-total">72</span> Kubernetes and OpenShift failures, and which ones can be seen coming →</a>
     </div>
   </section>
 
@@ -452,6 +452,7 @@ pre { max-width: 100%; overflow-x: auto; }
         <h2 class="title" style="margin-bottom:22px">One operator, one resource.</h2>
         <div class="paths">
           <a data-goatcounter-click="operatorhub" href="https://operatorhub.io/operator/ruptura-operator"><div><b>OperatorHub</b><span>In the OpenShift console and on OperatorHub.io</span></div><i>→</i></a>
+          <p class="bench-note">OperatorHub still gives an older version with a <a data-goatcounter-click="advisory" href="https://github.com/benfradjselim/ruptura/security/advisories/GHSA-8g7c-g923-9m86">known security issue</a>. Until it is updated, use the manifest below.</p>
           <a data-goatcounter-click="docs-airgap" href="https://docs.getruptura.dev/install-disconnected/"><div><b>Air-gapped clusters</b><span>Every image by digest, through your mirror</span></div><i>→</i></a>
           <a data-goatcounter-click="docs-install" href="https://docs.getruptura.dev/"><div><b>Documentation</b><span>Configuration, failure modes, API</span></div><i>→</i></a>
         </div>
@@ -500,7 +501,7 @@ oc apply -f https://raw.githubusercontent.com/benfradjselim/ruptura/main/install
     <div class="wrap">
       <div>
         <h2>Read-only by design. Looking for early adopters.</h2>
-        <p>Ruptura only reads your cluster and never changes your workloads, so you can run it next to production. Of the <span data-sync="catalog-total">68</span> failures in the <a href="/failures/">open failure catalog</a>, <span data-sync="catalog-tested">10</span> are tested on a lab cluster with published results and <span data-sync="catalog-implemented">5</span> more were caught on the lab; <span data-sync="catalog-coded">51</span> run in the engine and are being checked on the lab one batch at a time. Try it and shape what it predicts next.</p>
+        <p>Ruptura only reads your cluster and never changes your workloads, so you can run it next to production. Of the <span data-sync="catalog-total">72</span> failures in the <a href="/failures/">open failure catalog</a>, <span data-sync="catalog-tested">10</span> are tested on a lab cluster with published results and <span data-sync="catalog-implemented">5</span> more were seen on the lab; <span data-sync="catalog-coded">51</span> are implemented in the engine and not yet checked on the lab; <span data-sync="catalog-planned">6</span> are planned. Try it and shape what it predicts next.</p>
       </div>
       <div class="ctas">
         <a data-goatcounter-click="early-adopter" class="btn primary" href="https://github.com/benfradjselim/ruptura/issues/new?template=early-adopter.yml">Become an early adopter</a>
