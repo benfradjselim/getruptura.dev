@@ -26,7 +26,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · namespace level · network</p>
 <h1>NetworkPolicy blocks a needed call</h1>
 <p>A new or changed policy drops traffic between two workloads</p>
-<div class="facts"><div><b>Impact</b>The caller times out</div><div><b>Can it be seen coming?</b><span class="badge n">Detect only</span></div><div><b>Ruptura</b>In the engine, not yet checked on the lab</div></div>
+<div class="facts"><div><b>Impact</b>The caller times out</div><div><b>Can it be seen coming?</b><span class="badge n">Detect only</span></div><div><b>Ruptura</b>Implemented in the engine, not yet checked on the lab</div></div>
 <h2>How to detect it</h2>
 <p>Drops between workloads that called each other before</p><p>Metrics and signals to watch:</p><ul><li><code>NetworkPolicy changes</code></li><li><code>flow logs</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -34,9 +34,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>callers of the blocked workload.</p>
 <h2>What to do</h2><p>Allow the call in the policy or revert the change</p>
 <h2>Sources</h2><ul><li>Kubernetes NetworkPolicy</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>network_policy_blocks_traffic</code>), but it has not yet caught one we caused on the lab. We check it in a detection batch before calling it covered.</p>
-<h2>Related failures</h2><ul><li><a href="/failures/resource-quota-exhausted/">Namespace quota exhausted</a></li><li><a href="/failures/admission-refused/">Pods refused at creation</a></li></ul>
-<p class="meta">This card is part of an open catalog of 68 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>network_policy_blocks_traffic</code>), but it is not yet checked on the lab.</p>
+<h2>Related failures</h2><ul><li><a href="/failures/resource-quota-exhausted/">Namespace quota exhausted</a></li><li><a href="/failures/admission-refused/">Pods refused at creation</a></li><li><a href="/failures/namespace-without-limitrange/">Namespace without LimitRange running pods without memory limit</a></li></ul>
+<p class="meta">This card is part of an open catalog of 72 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that forecasts the failures of this catalog that can be seen coming, detects the others, and sends them to Alertmanager. <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

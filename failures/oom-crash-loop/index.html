@@ -26,17 +26,17 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · container level · container</p>
 <h1>Container killed by OOM again and again</h1>
 <p>Repeated OOM kills, Kubernetes holds the container in CrashLoopBackOff</p>
-<div class="facts"><div><b>Impact</b>The workload is down most of the time</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>In the engine, not yet checked on the lab</div></div>
+<div class="facts"><div><b>Impact</b>The workload is down most of the time</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Implemented in the engine, not yet checked on the lab</div></div>
 <h2>How to detect it</h2>
 <p>CrashLoopBackOff with OOMKilled as last termination reason</p><p>Metrics and signals to watch:</p><ul><li><code>kube_pod_container_status_restarts_total</code></li><li><code>kube_pod_container_status_last_terminated_reason</code></li></ul>
 <h2>Can you see it coming?</h2>
 <p><span class="badge y">Yes</span> Precursor: Regular interval between kills. Kills repeat at a regular interval, so the next one can be forecast.</p>
 <h2>What it hits next</h2><p>callers of the workload.</p>
-<h2>What to do</h2><p>Raise the memory limit or find the memory spike before the next kill</p>
+<h2>What to do</h2><p>Find what uses the memory before changing the limit; the real need is unknown</p>
 <h2>Sources</h2><ul><li>kubernetes-mixin KubePodCrashLooping</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>recurrent_failure</code>), but it has not yet caught one we caused on the lab. We check it in a detection batch before calling it covered.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>recurrent_failure</code>), but it is not yet checked on the lab.</p>
 <h2>Related failures</h2><ul><li><a href="/failures/memory-leak-to-oom/">Memory leak ends in an OOM kill</a></li><li><a href="/failures/accelerating-memory-growth/">Memory growth accelerates toward the limit</a></li><li><a href="/failures/sudden-memory-spike/">Sudden memory jump past the limit</a></li><li><a href="/failures/crash-loop/">Container crashes at start, again and again</a></li><li><a href="/failures/recurrent-failure/">Failures that come back at a regular interval</a></li></ul>
-<p class="meta">This card is part of an open catalog of 68 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<p class="meta">This card is part of an open catalog of 72 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that forecasts the failures of this catalog that can be seen coming, detects the others, and sends them to Alertmanager. <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
