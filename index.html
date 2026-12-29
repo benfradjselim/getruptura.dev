@@ -428,9 +428,10 @@ pre { max-width: 100%; overflow-x: auto; }
         <table>
           <thead><tr><th>Measure</th><th>Ruptura</th><th>predict_linear</th><th>Result</th></tr></thead>
           <tbody>
-            <tr><td>Memory leaks warned before the kill</td><td class="n">65 of 73</td><td class="n">38 of 73</td><td><span class="verdict win">Ahead</span></td></tr>
+            <tr><td>Memory leaks warned before the kill, saturation forecasts only</td><td class="n">65 of 73</td><td class="n">38 of 73</td><td><span class="verdict win">Ahead</span></td></tr>
             <tr><td>Median warning time</td><td class="n">15.4 min</td><td class="n">7.0 min</td><td><span class="verdict win">Twice as early</span></td></tr>
-            <tr><td>False alarms in 12 h</td><td class="n">0</td><td class="n">0, or 67 when tuned fast</td><td><span class="verdict win">None</span></td></tr>
+            <tr><td>False alarms in 12 h, saturation forecasts only (first judge, <span class="mono">checkpoint.py</span>)</td><td class="n">0</td><td class="n">0, or 67 when tuned fast</td><td><span class="verdict win">As quiet</span></td></tr>
+            <tr><td>With failure memory: leaks warned, and false alarms in 12 h (first judge)</td><td class="n">73 of 73, 2 false</td><td class="n">73 of 73, 67 false when tuned fast</td><td><span class="verdict win">Far fewer false alarms</span></td></tr>
             <tr><td>Spike every 45 min, no trend to follow</td><td class="n">14 of 14</td><td class="n">0 of 14</td><td><span class="verdict win">Only one to warn</span></td></tr>
             <tr><td>Pod that cannot start (crash loop, image, mount), vs the OpenShift alert rules</td><td class="n">18 to 35 s</td><td class="n">16 to 18 min</td><td><span class="verdict win">Minutes earlier</span></td></tr>
             <tr class="loss"><td>New release that leaks fast, warned after rollout</td><td class="n">11 to 12 min</td><td class="n">1 to 2 min</td><td><span class="verdict lose">Behind</span></td></tr>
