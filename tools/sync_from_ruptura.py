@@ -22,17 +22,20 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = "https://getruptura.dev"
 REPO = "https://github.com/benfradjselim/ruptura"
 LEVELS = ["container", "pod", "workload", "namespace", "node", "cluster", "application"]
+# The catalog has one status, "implemented", for the rules the engine runs. These were also seen in published
+# lab runs; the site shows the others as "coded", not yet checked.
+SEEN_ON_LAB = {"cpu-throttling", "release-memory-regression", "node-filesystem-filling", "resource-quota-exhausted", "pdb-blocks-drain"}
 STATUS_LABEL = {
     "tested": "Tested on the lab, results published",
-    "implemented": "Caught on the lab",
-    "coded": "In the engine, not yet checked on the lab",
+    "implemented": "Implemented in the engine, seen on the lab",
+    "coded": "Implemented in the engine, not yet checked on the lab",
     "planned": "Planned",
     "not-covered": "Not covered yet",
 }
 STATUS_TEXT = {
     "tested": "Ruptura reports this failure as the <code>{mode}</code> failure mode, and it is measured by a pre-registered test on the lab, with the results published.",
-    "implemented": "Ruptura reports this failure as the <code>{mode}</code> failure mode, and caught it on the lab when we caused it.",
-    "coded": "Ruptura's engine runs a rule for this failure (<code>{mode}</code>), but it has not yet caught one we caused on the lab. We check it in a detection batch before calling it covered.",
+    "implemented": "Ruptura reports this failure as the <code>{mode}</code> failure mode, and it was seen in a lab run with published results. It has no pre-registered test of its own yet.",
+    "coded": "Ruptura's engine runs a rule for this failure (<code>{mode}</code>), but it is not yet checked on the lab.",
     "planned": "Ruptura does not run this failure yet. It is on the roadmap.",
     "not-covered": "Ruptura does not handle this failure yet.",
 }
@@ -51,6 +54,11 @@ def load_cards(folder):
         cards.extend(yaml.safe_load(path.read_text()) or [])
     if not cards:
         sys.exit(f"no cards in {folder}")
+    unknown = SEEN_ON_LAB - {c["id"] for c in cards if c["ruptura"]["status"] == "implemented"}
+    if unknown:
+        sys.exit(f"seen on the lab but not implemented in the catalog: {sorted(unknown)}")
+    cards = [{**c, "ruptura": {**c["ruptura"], "status": "coded"}}
+             if c["ruptura"]["status"] == "implemented" and c["id"] not in SEEN_ON_LAB else c for c in cards]
     for c in cards:
         if c["ruptura"]["status"] not in STATUS_LABEL or c["level"] not in LEVELS:
             sys.exit(f"card {c['id']}: unknown status or level")
@@ -89,10 +97,10 @@ def index_page(cards, n, version, date, style):
            '<p>Every failure that commonly hits an application on Kubernetes or OpenShift, one card each: what it looks like, how to detect it, '
            '<b>whether it can be seen coming</b>, what it takes down next, and what to do.</p>\n',
            f'<div class="facts"><div><b>Can be seen coming</b>{n["predictable"]} predictable · {n["detect_only"]} detect only</div>'
-           f'<div><b>Ruptura today</b>{n["tested"]} tested · {n["implemented"]} caught on the lab · {n["coded"]} in the engine, not yet checked</div>'
-           f'<div><b>On the roadmap</b>{n["planned"]} planned · {n["not-covered"]} not covered</div></div>\n',
-           '<p>"Predictable" means a trend toward a known limit gives lead time; the others are detected fast instead. A card counts as caught only '
-           'once Ruptura has detected a failure we caused on the lab.</p>\n',
+           f'<div><b>Ruptura today</b>{n["tested"]} tested · {n["implemented"]} seen on the lab · {n["coded"]} not yet checked</div>'
+           f'<div><b>On the roadmap</b>{n["planned"]} planned</div></div>\n',
+           '<p>"Predictable" means a trend toward a known limit gives lead time; the others are detected fast instead. A card counts as tested only '
+           'once a pre-registered lab test has measured it and its results are published. The cards seen on the lab or not yet checked are implemented in the engine.</p>\n',
            f'<p>The catalog is plain YAML in the <a href="{REPO}/tree/main/failures">Ruptura repository</a>. Anyone can correct a card or add a failure.</p>\n']
     for level in LEVELS:
         group = [c for c in cards if c["level"] == level]

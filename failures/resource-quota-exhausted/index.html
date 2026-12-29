@@ -26,7 +26,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · namespace level · namespace</p>
 <h1>Namespace quota exhausted</h1>
 <p>New pods or objects are refused, the quota is used up</p>
-<div class="facts"><div><b>Impact</b>Scaling and rollouts fail in that namespace</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Caught on the lab</div></div>
+<div class="facts"><div><b>Impact</b>Scaling and rollouts fail in that namespace</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Implemented in the engine, seen on the lab</div></div>
 <h2>How to detect it</h2>
 <p>Used equal to hard</p><p>Metrics and signals to watch:</p><ul><li><code>kube_resourcequota used and hard</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -34,9 +34,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>every workload of the namespace.</p>
 <h2>What to do</h2><p>Raise the quota or reduce requests</p>
 <h2>Sources</h2><ul><li>kubernetes-mixin KubeQuotaExceeded</li><li>kubernetes-mixin KubeQuotaFullyUsed</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura reports this failure as the <code>quota_exhaustion</code> failure mode, and caught it on the lab when we caused it.</p>
-<h2>Related failures</h2><ul><li><a href="/failures/admission-refused/">Pods refused at creation</a></li><li><a href="/failures/network-policy-blocks-traffic/">NetworkPolicy blocks a needed call</a></li></ul>
-<p class="meta">This card is part of an open catalog of 68 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura reports this failure as the <code>quota_exhaustion</code> failure mode, and it was seen in a lab run with published results. It has no pre-registered test of its own yet.</p>
+<h2>Related failures</h2><ul><li><a href="/failures/admission-refused/">Pods refused at creation</a></li><li><a href="/failures/namespace-without-limitrange/">Namespace without LimitRange running pods without memory limit</a></li><li><a href="/failures/network-policy-blocks-traffic/">NetworkPolicy blocks a needed call</a></li></ul>
+<p class="meta">This card is part of an open catalog of 72 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that forecasts the failures of this catalog that can be seen coming, detects the others, and sends them to Alertmanager. <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

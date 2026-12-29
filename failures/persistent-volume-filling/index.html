@@ -26,7 +26,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · workload level · storage</p>
 <h1>Persistent volume filling up</h1>
 <p>Free space on a volume falls</p>
-<div class="facts"><div><b>Impact</b>The database or queue on it stops writing</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>In the engine, not yet checked on the lab</div></div>
+<div class="facts"><div><b>Impact</b>The database or queue on it stops writing</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Implemented in the engine, not yet checked on the lab</div></div>
 <h2>How to detect it</h2>
 <p>Free space below a threshold</p><p>Metrics and signals to watch:</p><ul><li><code>kubelet_volume_stats_available_bytes</code></li><li><code>kubelet_volume_stats_capacity_bytes</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -34,9 +34,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>pods using the volume, their callers.</p>
 <h2>What to do</h2><p>Grow the volume or clean old data</p>
 <h2>Sources</h2><ul><li>kubernetes-mixin KubePersistentVolumeFillingUp</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>persistent_volume_filling</code>), but it has not yet caught one we caused on the lab. We check it in a detection batch before calling it covered.</p>
-<h2>Related failures</h2><ul><li><a href="/failures/error-budget-burn/">Application error budget burns</a></li><li><a href="/failures/log-exception-burst/">Burst of errors in logs</a></li><li><a href="/failures/service-without-endpoints/">Service with no ready endpoint</a></li><li><a href="/failures/dependency-call-failures/">Calls to a dependency fail</a></li><li><a href="/failures/route-without-backend/">Route or Ingress has no healthy backend</a></li></ul>
-<p class="meta">This card is part of an open catalog of 68 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>persistent_volume_filling</code>), but it is not yet checked on the lab.</p>
+<h2>Related failures</h2><ul><li><a href="/failures/error-budget-burn/">Application error budget burns</a></li><li><a href="/failures/log-exception-burst/">Burst of errors in logs</a></li><li><a href="/failures/memory-limit-below-peak/">Memory limit below the observed peaks</a></li><li><a href="/failures/service-without-endpoints/">Service with no ready endpoint</a></li><li><a href="/failures/dependency-call-failures/">Calls to a dependency fail</a></li></ul>
+<p class="meta">This card is part of an open catalog of 72 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that forecasts the failures of this catalog that can be seen coming, detects the others, and sends them to Alertmanager. <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

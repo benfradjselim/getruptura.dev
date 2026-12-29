@@ -26,7 +26,7 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <main class="w"><article><p class="meta"><a href="/failures/">Failure catalog</a> · pod level · container</p>
 <h1>Container runs out of process IDs</h1>
 <p>fork fails, the process cannot start threads or children</p>
-<div class="facts"><div><b>Impact</b>Requests fail, the container may hang</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>In the engine, not yet checked on the lab</div></div>
+<div class="facts"><div><b>Impact</b>Requests fail, the container may hang</div><div><b>Can it be seen coming?</b><span class="badge y">Yes</span></div><div><b>Ruptura</b>Implemented in the engine, not yet checked on the lab</div></div>
 <h2>How to detect it</h2>
 <p>Process count near the PID limit</p><p>Metrics and signals to watch:</p><ul><li><code>container_processes</code></li><li><code>node pid limits</code></li></ul>
 <h2>Can you see it coming?</h2>
@@ -34,9 +34,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 <h2>What it hits next</h2><p>callers of the workload, other pods of the node.</p>
 <h2>What to do</h2><p>Fix the thread leak or raise the PID limit</p>
 <h2>Sources</h2><ul><li>Kubernetes node condition PIDPressure</li></ul>
-<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>pid_exhaustion</code>), but it has not yet caught one we caused on the lab. We check it in a detection batch before calling it covered.</p>
+<h2>Where Ruptura stands</h2><p>Ruptura's engine runs a rule for this failure (<code>pid_exhaustion</code>), but it is not yet checked on the lab.</p>
 <h2>Related failures</h2><ul><li><a href="/failures/liveness-probe-restarts/">Liveness probe kills a slow container</a></li><li><a href="/failures/readiness-probe-failing/">Pod running but never ready</a></li><li><a href="/failures/config-error-at-start/">Container cannot start because of its configuration</a></li><li><a href="/failures/init-container-failing/">Init container keeps failing</a></li><li><a href="/failures/image-pull-failure/">Image cannot be pulled</a></li></ul>
-<p class="meta">This card is part of an open catalog of 68 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
+<p class="meta">This card is part of an open catalog of 72 Kubernetes and OpenShift failures. <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Correct it or add one on GitHub</a>.</p>
 <div class="cta"><b>See it coming instead of reading about it</b><br><a href="/">Ruptura</a> is an open-source operator for Kubernetes and OpenShift that forecasts the failures of this catalog that can be seen coming, detects the others, and sends them to Alertmanager. <a href="https://github.com/benfradjselim/ruptura">★ GitHub</a></div></article></main>
 <footer class="w">© 2026 Ruptura · Apache 2.0 · <a href="/">getruptura.dev</a> · <a href="https://github.com/benfradjselim/ruptura/tree/main/failures">Catalog source on GitHub</a></footer>
 <script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
