@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>We tried to predict Kubernetes failures before they happen. Here is every result, including the losses. | Ruptura</title><meta name="description" content="A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead with no false alarm, and every loss published."><link rel="canonical" href="https://getruptura.dev/blog/ruptura-benchmark-predict-linear/">
-<meta property="og:title" content="We tried to predict Kubernetes failures before they happen. Here is every result, including the losses."><meta property="og:description" content="A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead with no false alarm, and every loss published."><meta property="og:url" content="https://getruptura.dev/blog/ruptura-benchmark-predict-linear/"><meta property="og:type" content="article"><meta property="og:image" content="https://getruptura.dev/og.png"><meta name="twitter:card" content="summary_large_image">
+<title>We tried to predict Kubernetes failures before they happen. Here is every result, including the losses. | Ruptura</title><meta name="description" content="A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead on memory leaks, and every loss published."><link rel="canonical" href="https://getruptura.dev/blog/ruptura-benchmark-predict-linear/">
+<meta property="og:title" content="We tried to predict Kubernetes failures before they happen. Here is every result, including the losses."><meta property="og:description" content="A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead on memory leaks, and every loss published."><meta property="og:url" content="https://getruptura.dev/blog/ruptura-benchmark-predict-linear/"><meta property="og:type" content="article"><meta property="og:image" content="https://getruptura.dev/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "We tried to predict Kubernetes failures before they happen. Here is every result, including the losses.", "description": "A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead with no false alarm, and every loss published.", "author": {"@type": "Person", "name": "Selim Benfradj"}, "datePublished": "2026-11-17", "publisher": {"@type": "Organization", "name": "Ruptura", "url": "https://getruptura.dev"}, "mainEntityOfPage": "https://getruptura.dev/blog/ruptura-benchmark-predict-linear/", "image": "https://getruptura.dev/og.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "We tried to predict Kubernetes failures before they happen. Here is every result, including the losses.", "description": "A pre-registered benchmark of Kubernetes failure prediction against Prometheus predict_linear on a real OpenShift cluster: 15 min vs 7 min ahead on memory leaks, and every loss published.", "author": {"@type": "Person", "name": "Selim Benfradj"}, "datePublished": "2026-11-17", "publisher": {"@type": "Organization", "name": "Ruptura", "url": "https://getruptura.dev"}, "mainEntityOfPage": "https://getruptura.dev/blog/ruptura-benchmark-predict-linear/", "image": "https://getruptura.dev/og.png"}</script>
 <style>
 :root{--bg:#f4f5f2;--fg:#18222b;--muted:#4a5763;--line:#d6dad6;--acc:#8a6400;--soft:#ffffff}
 @media (prefers-color-scheme:dark){:root{--bg:#11181e;--fg:#e8ecee;--muted:#a3afb8;--line:#26323c;--acc:#f5c02e;--soft:#17212a;color-scheme:dark}}
@@ -23,8 +23,9 @@ code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}mai
 - Ruptura is an open source engine (Apache 2.0) that forecasts Kubernetes and OpenShift failures and gives an estimated time of failure.
 - We compared it with what most teams already run: Prometheus <code>predict_linear</code> alert rules.
 - Every test was written down before its data existed. Losses are published like wins.
-- Headline: on a replica that leaks while its siblings stay healthy, Ruptura warned <strong>8 minutes</strong> after the leak started and <strong>57 minutes</strong> before the crash, against <strong>30 minutes</strong> for <code>predict_linear</code>, with <strong>0 false alarms</strong>.
-- Memory failures over 12 hours: Ruptura warned on 65 of 73 leak cycles with a median lead of <strong>15.4 minutes</strong>, against 38 of 73 and 7.0 minutes for the quiet <code>predict_linear</code> setting, with <strong>0 false alarms</strong> on its trend forecasts, and on <strong>14 of 14</strong> periodic spikes no trend rule saw.
+- Headline: on a replica that leaks while its siblings stay healthy, Ruptura warned <strong>8 minutes</strong> after the leak started and <strong>57 minutes</strong> before the crash, against <strong>30 minutes</strong> for <code>predict_linear</code>, with 0 false alarms over the run of 13 November, 08:27 to 16:45 UTC (judge: <code>score-variant.py</code>).
+- Memory failures over 12 hours, saturation forecasts only: Ruptura warned on <strong>65 of 73</strong> leak cycles with a median lead of <strong>15.4 minutes</strong> and <strong>0 false alarms</strong>, against 38 of 73 and 7.0 minutes for the quiet <code>predict_linear</code> setting.
+- The same 12 hours with its failure memory: <strong>73 of 73</strong> leak cycles, <strong>2 false alarms</strong>, and <strong>14 of 14</strong> periodic spikes no trend rule saw. Both lines are scored by our first judge, <code>checkpoint.py</code>.
 - Where it lost: a bad release that leaks fast (the rule warned earlier), two of six detection faults named under the wrong failure mode, and more findings than the rules on healthy workloads (real CPU throttling, but more of it).</p>
 <h2>Why this test</h2>
 <p>Every observability vendor says "predictive". Few show the numbers, and almost none show
@@ -74,7 +75,7 @@ or we say it does not.</p>
 <td>67 (61 on a healthy batch job)</td>
 </tr>
 <tr>
-<td>Ruptura, trend forecasts only</td>
+<td>Ruptura, saturation forecasts only</td>
 <td>65 of 73</td>
 <td>15.4 min</td>
 <td>0 of 14</td>
@@ -89,10 +90,11 @@ or we say it does not.</p>
 </tr>
 </tbody>
 </table>
+<p>Judge: the first one, <code>checkpoint.py</code>, over the 12 hours of the window.</p>
 <p>Verdict against the criteria written in advance: C1 <strong>pass</strong> (as many cycles and at least 5 min more lead than the quiet rule), C2 <strong>pass</strong> (at most half the false episodes of the fast rule, at most 2 more than the quiet one), C3 <strong>pass</strong> (at least 60 % of periodic spikes).</p>
-<p>For an SRE: the quiet rule is calm but late, the fast rule is early but cries wolf 67 times in 12 hours on a healthy job. Ruptura sits where you want to be: earlier than the quiet rule, as calm, and it is the only one that sees a failure that comes back on a schedule. The fast rule still leads on plain trends; we say so.</p>
+<p>For an SRE: the quiet rule is calm but late, the fast rule is early but cries wolf 67 times in 12 hours on a healthy job. Ruptura sits where you want to be: earlier than the quiet rule, with 0 false alarms in those 12 hours on saturation forecasts and 2 with the failure memory (first judge), and it is the only one that sees a failure that comes back on a schedule. The fast rule still leads on plain trends; we say so.</p>
 <h3>2. A replica that diverges from its siblings (part F1, run 2026-11-13)</h3>
-<p>Three replicas, one starts leaking, three rounds.</p>
+<p>Three replicas, one starts leaking, three rounds, 08:27 to 16:45 UTC. Judge: <code>score-variant.py</code>, over the whole run.</p>
 <table>
 <thead>
 <tr>
@@ -217,7 +219,7 @@ raised false warnings on the heavy version's warm-up and during rollbacks. Both 
 </table>
 <h3>5. Quiet, cost and setup (parts C, D, E)</h3>
 <ul>
-<li>Findings on healthy workloads in 12 h: Ruptura 8 on 3 workloads, rules 5 on 2. All 8 are real CPU throttling (37 % to 99.9 % of CPU periods throttled), so 0 false, but the criterion was "no more findings than the rules": <strong>fail</strong>.</li>
+<li>Findings on healthy workloads in 12 h: Ruptura 8 on 3 workloads, rules 5 on 2. All 8 are real CPU throttling (37 % to 99.9 % of CPU periods throttled), so 0 false (counted by <code>quiet.py</code>, classified by hand), but the criterion was "no more findings than the rules": <strong>fail</strong>.</li>
 <li>Engine: 46 millicores CPU on average (96 at peak), 442 MiB memory at peak, close to its 512 MiB limit; we are looking at it.</li>
 <li>What a user writes to cover their namespaces: without Ruptura, 1 PrometheusRule with 8 rules (53 lines) plus 2 cluster settings (user workload monitoring, an Alertmanager route); with Ruptura, one RupturaInstance of 22 lines, 3 of them optional (console plugin).</li>
 </ul>
