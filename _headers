@@ -21,9 +21,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Older videos keep their published names: one week.
-/video/*
-  ! Cache-Control
-  Cache-Control: public, max-age=604800
 /demo.mp4
   ! Cache-Control
   Cache-Control: public, max-age=604800
