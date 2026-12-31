@@ -9,8 +9,7 @@
 <meta property="og:description" content="Observabilité prédictive open source pour OpenShift et Kubernetes.">
 <meta property="og:image" content="https://getruptura.dev/og.png">
 <link rel="icon" type="image/png" href="../favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts.css">
 <style>
 :root{--bg:#11181e;--soft:#17212a;--line:#26323c;--fg:#e8ecee;--muted:#a3afb8;--acc:#f5c02e;--green:#5cc595;--red:#f2694e;--amber:#f5c02e;color-scheme:dark}
 *{box-sizing:border-box}
@@ -62,8 +61,8 @@ footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
 </ul>
 
 <div class="step"><i>4</i>L'essayer en 2 commandes</div>
-<div class="cmd"><button onclick="cp(this)">Copier</button>oc apply -f https://raw.githubusercontent.com/benfradjselim/ruptura/main/install/operator.yaml</div>
-<div class="cmd"><button onclick="cp(this)">Copier</button>oc -n ruptura-system rollout status deploy/ruptura-operator</div>
+<div class="cmd"><button>Copier</button>oc apply -f https://raw.githubusercontent.com/benfradjselim/ruptura/main/install/operator.yaml</div>
+<div class="cmd"><button>Copier</button>oc -n ruptura-system rollout status deploy/ruptura-operator</div>
 <p class="note">Puis créez une ressource RupturaInstance : <a data-goatcounter-click="summit-docs" href="https://docs.getruptura.dev/install/">guide d'installation</a>.</p>
 
 <div class="step"><i>5</i>Rejoignez-nous</div>
@@ -77,8 +76,8 @@ footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
 
 <footer>Selim Benfradj, créateur de Ruptura · <a href="https://getruptura.dev/?utm_campaign=summit">getruptura.dev</a></footer>
 </div>
-<script>function cp(b){const t=b.parentNode.childNodes[1].textContent.trim();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)})}</script>
-<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/summit/summit.js"></script>
+<script data-goatcounter="https://getruptura.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>document.querySelectorAll("video[controls]").forEach(function(v){v.addEventListener("play",function(){if(window.goatcounter&&goatcounter.count&&!v.dataset.c){v.dataset.c=1;goatcounter.count({path:"play-summit-vertical",title:"video play",event:true})}})});</script>
 </body>
 </html>
